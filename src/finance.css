@@ -891,15 +891,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 16px;
     padding: 8px 0;
+    width: 100%;
 }
 
 .fin-currency-sign {
     font-size: clamp(28px, 8vw, 36px);
     font-weight: 800;
     color: var(--primary-color);
+    flex-shrink: 0;
 }
 
 .fin-amount-input-box input {
@@ -909,11 +911,19 @@
     background: transparent;
     border: none;
     outline: none;
-    width: 170px;
-    max-width: 60%;
-    text-align: left;
+    field-sizing: content;
+    min-width: 4ch;
+    max-width: 240px;
+    text-align: center;
     -webkit-user-select: auto !important;
     user-select: auto !important;
+    -moz-appearance: textfield;
+}
+
+.fin-amount-input-box input::-webkit-outer-spin-button,
+.fin-amount-input-box input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 /* Category Selector Button (Item 3) */
@@ -1053,6 +1063,35 @@
     background: var(--surface-color);
     color: var(--text-primary);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Finance Category Drag and Drop */
+#fin-categories-list .todo-item {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#fin-categories-list .todo-item.is-dragging {
+    z-index: 10000;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    background: var(--surface-light) !important;
+    opacity: 0.95;
+    cursor: grabbing;
+    transform: scale(1.02);
+    pointer-events: none;
+}
+
+#fin-categories-list .todo-item.placeholder {
+    border: 2px dashed var(--primary-color) !important;
+    background: rgba(179, 136, 255, 0.1) !important;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    opacity: 0.8;
+    pointer-events: none;
+    list-style: none;
 }
 
 .fin-deposit-presets {

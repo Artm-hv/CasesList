@@ -401,6 +401,11 @@ const FinanceApp = (() => {
             UI.txTypeToggleInc.addEventListener('click', () => setTxFormType('income'));
         }
 
+        // Amount input auto-width listener
+        if (UI.txAmount) {
+            UI.txAmount.addEventListener('input', () => adjustAmountInputWidth());
+        }
+
         // Category Picker Trigger (Item 3)
         if (UI.catSelectBtn) {
             UI.catSelectBtn.addEventListener('click', openCatPickerSheet);
@@ -540,6 +545,7 @@ const FinanceApp = (() => {
         try {
             if (!DB.instance) await DB.init();
             state.categories = await DB.finCategories('readonly', 'getAll');
+            state.categories.sort((a, b) => (a.order !== undefined && b.order !== undefined ? a.order - b.order : (a.order !== undefined ? -1 : (b.order !== undefined ? 1 : 0))));
             state.transactions = await DB.transactions('readonly', 'getAll');
             state.budgets = await DB.budgets('readonly', 'getAll');
             state.goals = await DB.savingsGoals('readonly', 'getAll');
@@ -1667,6 +1673,12 @@ const FinanceApp = (() => {
         UI.catPickerSheet.classList.add('open');
     };
 
+    const adjustAmountInputWidth = () => {
+        if (!UI.txAmount) return;
+        const len = (UI.txAmount.value || UI.txAmount.placeholder || '0.00').length;
+        UI.txAmount.style.width = `${Math.max(len, 4)}ch`;
+    };
+
     const openTxSheet = (tx = null) => {
         Utils.vibrate(20);
         UI.txForm.reset();
@@ -1696,6 +1708,7 @@ const FinanceApp = (() => {
             if (UI.txBtnDelete) UI.txBtnDelete.style.display = 'none';
         }
 
+        adjustAmountInputWidth();
         UI.txSheet.classList.add('open');
         if (UI.overlay) UI.overlay.classList.add('open');
         setTimeout(() => UI.txAmount.focus(), 250);
@@ -1976,6 +1989,117 @@ const FinanceApp = (() => {
         if (UI.overlay) UI.overlay.classList.add('open');
     };
 
+    let finCatDraggingEl = null;
+    let finCatPlaceholder = null;
+    let finCatDragStartY = 0;
+    let finCatDragStartTop = 0;
+
+    const startFinCatDrag = (e, li, initialX, initialY) => {
+        if (e.target && e.target.closest && e.target.closest('.icon-btn')) return;
+        if (e.cancelable && e.preventDefault) e.preventDefault();
+
+        finCatDraggingEl = li;
+        const rect = li.getBoundingClientRect();
+        finCatDragStartY = initialY !== undefined ? initialY : (e.type === 'touchstart' || (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY);
+        finCatDragStartTop = rect.top;
+
+        finCatPlaceholder = document.createElement('li');
+        finCatPlaceholder.className = 'todo-item placeholder';
+        finCatPlaceholder.style.height = `${rect.height}px`;
+
+        li.parentNode.insertBefore(finCatPlaceholder, li);
+
+        li.classList.add('is-dragging');
+        li.style.position = 'fixed';
+        li.style.width = `${rect.width}px`;
+        li.style.top = `${rect.top}px`;
+        li.style.left = `${rect.left}px`;
+        li.style.zIndex = '10000';
+        li.style.transition = 'none';
+        li.style.pointerEvents = 'none';
+
+        const appContainer = document.querySelector('.app-container') || document.body;
+        appContainer.appendChild(li);
+
+        document.addEventListener('mousemove', onFinCatDragMove, { passive: false });
+        document.addEventListener('touchmove', onFinCatDragMove, { passive: false });
+        document.addEventListener('mouseup', onFinCatDragEnd);
+        document.addEventListener('touchend', onFinCatDragEnd);
+        document.addEventListener('touchcancel', onFinCatDragEnd);
+    };
+
+    const onFinCatDragMove = (e) => {
+        if (!finCatDraggingEl) return;
+        if (e.cancelable) e.preventDefault();
+        const clientY = e.type.startsWith('touch') ? (e.touches && e.touches[0] ? e.touches[0].clientY : 0) : e.clientY;
+        const clientX = e.type.startsWith('touch') ? (e.touches && e.touches[0] ? e.touches[0].clientX : 0) : e.clientX;
+
+        const deltaY = clientY - finCatDragStartY;
+        finCatDraggingEl.style.top = `${finCatDragStartTop + deltaY}px`;
+
+        const elUnder = document.elementFromPoint(clientX, clientY);
+        if (!elUnder) return;
+        const targetLi = elUnder.closest('#fin-categories-list li.todo-item:not(.is-dragging)');
+        if (targetLi && targetLi !== finCatPlaceholder) {
+            const rect = targetLi.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (clientY < mid) {
+                targetLi.parentNode.insertBefore(finCatPlaceholder, targetLi);
+            } else {
+                targetLi.parentNode.insertBefore(finCatPlaceholder, targetLi.nextSibling);
+            }
+        }
+    };
+
+    const onFinCatDragEnd = async () => {
+        if (!finCatDraggingEl) return;
+
+        document.removeEventListener('mousemove', onFinCatDragMove);
+        document.removeEventListener('touchmove', onFinCatDragMove);
+        document.removeEventListener('mouseup', onFinCatDragEnd);
+        document.removeEventListener('touchend', onFinCatDragEnd);
+        document.removeEventListener('touchcancel', onFinCatDragEnd);
+
+        if (finCatPlaceholder && finCatPlaceholder.parentNode) {
+            finCatPlaceholder.parentNode.insertBefore(finCatDraggingEl, finCatPlaceholder);
+            finCatPlaceholder.remove();
+        }
+
+        finCatDraggingEl.classList.remove('is-dragging');
+        finCatDraggingEl.style.position = '';
+        finCatDraggingEl.style.width = '';
+        finCatDraggingEl.style.top = '';
+        finCatDraggingEl.style.left = '';
+        finCatDraggingEl.style.zIndex = '';
+        finCatDraggingEl.style.transition = '';
+        finCatDraggingEl.style.pointerEvents = '';
+
+        const listItems = Array.from(UI.categoriesList.querySelectorAll('li.todo-item:not(.placeholder)'));
+        if (DB.instance && listItems.length > 0) {
+            const tx = DB.instance.transaction(['finCategories'], 'readwrite');
+            const store = tx.objectStore('finCategories');
+            for (let i = 0; i < listItems.length; i++) {
+                const catId = listItems[i].getAttribute('data-id');
+                const catObj = state.categories.find(c => c.id === catId);
+                if (catObj) {
+                    catObj.order = i * 1000;
+                    store.put(catObj);
+                }
+            }
+            await new Promise((res, rej) => {
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+        }
+
+        finCatDraggingEl = null;
+        finCatPlaceholder = null;
+
+        await loadData();
+        renderCategoriesManagerList();
+        renderActiveFinTab();
+    };
+
     const renderCategoriesManagerList = () => {
         if (!UI.categoriesList) return;
         UI.categoriesList.innerHTML = '';
@@ -1989,18 +2113,82 @@ const FinanceApp = (() => {
         cats.forEach(cat => {
             const li = document.createElement('li');
             li.className = 'todo-item';
+            li.setAttribute('data-id', cat.id);
             li.style.borderLeft = `4px solid ${cat.color || '#b388ff'}`;
             li.style.padding = '12px 16px';
             li.style.display = 'flex';
             li.style.alignItems = 'center';
             li.style.justifyContent = 'space-between';
+            li.style.cursor = 'grab';
+
+            // Drag handling (both touch long-press and desktop mouse)
+            let touchTimer = null;
+            let touchMoved = false;
+
+            const onTouchStart = (e) => {
+                if (e.target.closest('.icon-btn')) return;
+                touchMoved = false;
+                const touch = e.touches[0];
+                const cx = touch ? touch.clientX : 0;
+                const cy = touch ? touch.clientY : 0;
+
+                touchTimer = setTimeout(() => {
+                    if (touchMoved) return;
+                    Utils.vibrate(50);
+                    startFinCatDrag(e, li, cx, cy);
+                }, 350);
+            };
+
+            const cancelTouch = () => {
+                if (touchTimer) {
+                    clearTimeout(touchTimer);
+                    touchTimer = null;
+                }
+            };
+
+            li.addEventListener('touchstart', onTouchStart, { passive: true });
+            li.addEventListener('touchmove', () => {
+                touchMoved = true;
+                cancelTouch();
+            }, { passive: true });
+            li.addEventListener('touchend', cancelTouch);
+            li.addEventListener('touchcancel', cancelTouch);
+
+            // Desktop Mouse drag
+            li.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.icon-btn') || e.button !== 0) return;
+                const startX = e.clientX;
+                const startY = e.clientY;
+
+                const onInitialMouseMove = (me) => {
+                    const dist = Math.hypot(me.clientX - startX, me.clientY - startY);
+                    if (dist > 5) {
+                        cleanupMouseInit();
+                        startFinCatDrag(me, li, startX, startY);
+                    }
+                };
+
+                const cleanupMouseInit = () => {
+                    document.removeEventListener('mousemove', onInitialMouseMove);
+                    document.removeEventListener('mouseup', cleanupMouseInit);
+                };
+
+                document.addEventListener('mousemove', onInitialMouseMove);
+                document.addEventListener('mouseup', cleanupMouseInit);
+            });
 
             li.innerHTML = `
-                <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px; pointer-events:none;">
                     <span style="font-size:22px;">${cat.emoji || '📁'}</span>
                     <span style="font-weight:600; font-size:15px; color:var(--text-primary);">${Utils.escapeHTML(cat.name)}</span>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px;">
+                <div class="task-actions" style="display:flex; align-items:center; gap:6px;">
+                    <button class="icon-btn fin-edit-cat-btn" data-id="${cat.id}" title="Редагувати" style="padding:6px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </button>
                     <button class="icon-btn fin-del-cat-btn" data-id="${cat.id}" title="Видалити" style="color:var(--danger-color); padding:6px;">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"></polyline>
@@ -2010,13 +2198,47 @@ const FinanceApp = (() => {
                 </div>
             `;
 
-            li.querySelector('.fin-del-cat-btn').addEventListener('click', async (e) => {
+            const editBtn = li.querySelector('.fin-edit-cat-btn');
+            const delBtn = li.querySelector('.fin-del-cat-btn');
+
+            ['mousedown', 'touchstart', 'mouseup', 'touchend', 'click'].forEach(evt => {
+                editBtn.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+                delBtn.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+            });
+
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditCategorySheet(cat);
+            });
+
+            delBtn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 await deleteFinanceCategory(cat.id);
             });
 
             UI.categoriesList.appendChild(li);
         });
+    };
+
+    const openEditCategorySheet = (cat) => {
+        Utils.vibrate(20);
+        UI.categoryForm.reset();
+        UI.categoryId.value = cat.id;
+        UI.categoryName.value = cat.name;
+        UI.categoryEmoji.value = cat.emoji || '📁';
+        UI.categoryTypeVal.value = cat.type || currentCatMgrType;
+        if ((cat.type || currentCatMgrType) === 'expense') {
+            UI.categoryFormTypeExp.classList.add('active');
+            UI.categoryFormTypeInc.classList.remove('active');
+        } else {
+            UI.categoryFormTypeInc.classList.add('active');
+            UI.categoryFormTypeExp.classList.remove('active');
+        }
+        UI.categoryColorVal.value = cat.color || FIN_COLOR_PRESETS[0];
+        const titleEl = document.getElementById('fin-category-form-title');
+        if (titleEl) titleEl.textContent = 'Редагувати категорію';
+        renderFinColorPicker();
+        UI.categoryFormSheet.classList.add('open');
     };
 
     const openAddCategorySheet = () => {
@@ -2032,6 +2254,8 @@ const FinanceApp = (() => {
             UI.categoryFormTypeExp.classList.remove('active');
         }
         UI.categoryColorVal.value = FIN_COLOR_PRESETS[0];
+        const titleEl = document.getElementById('fin-category-form-title');
+        if (titleEl) titleEl.textContent = 'Створити категорію';
         renderFinColorPicker();
         UI.categoryFormSheet.classList.add('open');
     };
@@ -2061,7 +2285,17 @@ const FinanceApp = (() => {
         const color = UI.categoryColorVal.value || '#b388ff';
         const type = UI.categoryTypeVal.value || currentCatMgrType;
 
-        const newCat = { id, name, emoji, color, type };
+        const existingCat = UI.categoryId.value ? state.categories.find(c => c.id === id) : null;
+        let order;
+        if (existingCat && existingCat.order !== undefined) {
+            order = existingCat.order;
+        } else {
+            const sameTypeCats = state.categories.filter(c => c.type === type);
+            const maxOrder = sameTypeCats.reduce((max, c) => Math.max(max, c.order ?? 0), 0);
+            order = maxOrder + 1000;
+        }
+
+        const newCat = { id, name, emoji, color, type, order };
         await DB.finCategories('readwrite', 'put', newCat);
         await loadData();
         renderCategoriesManagerList();
@@ -2071,11 +2305,15 @@ const FinanceApp = (() => {
     };
 
     const deleteFinanceCategory = async (id) => {
-        await DB.finCategories('readwrite', 'delete', id);
-        await loadData();
-        renderCategoriesManagerList();
-        renderActiveFinTab();
-        Utils.vibrate(25);
+        const cat = state.categories.find(c => c.id === id);
+        const name = cat ? cat.name : '';
+        if (confirm(`Видалити категорію «${name}»?`)) {
+            await DB.finCategories('readwrite', 'delete', id);
+            await loadData();
+            renderCategoriesManagerList();
+            renderActiveFinTab();
+            Utils.vibrate(25);
+        }
     };
 
     const handleResetData = async () => {
