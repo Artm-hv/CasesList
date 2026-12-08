@@ -4,9 +4,14 @@ import crypto from 'crypto';
 let redisInstance = null;
 
 export function getRedis() {
-  if (!process.env.REDIS_URL) return null;
+  const url =
+    process.env.REDIS_URL ||
+    process.env.KV_URL ||
+    process.env.STORAGE_REDIS_URL ||
+    process.env.UPSTASH_REDIS_URL;
+  if (!url) return null;
   if (!redisInstance) {
-    redisInstance = new Redis(process.env.REDIS_URL, {
+    redisInstance = new Redis(url, {
       maxRetriesPerRequest: 3,
       enableReadyCheck: false
     });
