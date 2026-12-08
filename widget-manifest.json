@@ -1,0 +1,21 @@
+{
+  "name": "To-Do Віджет",
+  "short_name": "ToDo Widget",
+  "description": "Компактний віджет завдань на сьогодні",
+  "start_url": "./widget.html",
+  "display": "standalone",
+  "background_color": "#060608",
+  "theme_color": "#060608",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

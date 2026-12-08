@@ -424,6 +424,48 @@
 
                 <!-- Group 4: Tools -->
                 <div class="settings-group">
+                    <div class="settings-label">Віджети (iPhone та ПК)</div>
+                    <div class="settings-list">
+                        <button class="settings-item" id="btn-open-ios-widget">
+                            <div class="settings-item-left">
+                                <div class="settings-icon purple">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                                        <line x1="12" y1="18" x2="12.01" y2="18" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Віджет для iPhone (Scriptable)</div>
+                                    <div class="settings-item-desc">Готовий код для робочого столу iOS</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                        <button class="settings-item" id="btn-open-pc-widget">
+                            <div class="settings-item-left">
+                                <div class="settings-icon teal">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                                        <line x1="8" y1="21" x2="16" y2="21" />
+                                        <line x1="12" y1="17" x2="12" y2="21" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Міні-віджет для ПК</div>
+                                    <div class="settings-item-desc">Плаваюче вікно поверх усіх вікон (PiP)</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Group 5: Tools -->
+                <div class="settings-group">
                     <div class="settings-label">Інструменти</div>
                     <div class="settings-list">
                         <button class="settings-item" id="btn-sleep-calc">
@@ -1326,6 +1368,27 @@
             <div class="confirm-actions">
                 <button class="confirm-btn confirm-no" id="confirm-no">Скасувати</button>
                 <button class="confirm-btn confirm-yes" id="confirm-yes">Так, видалити</button>
+            </div>
+        </div>
+
+        <!-- iPhone Scriptable Widget Sheet -->
+        <div id="ios-widget-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
+            <div class="sheet-header">
+                <h2>Віджет для iPhone</h2>
+                <button id="close-ios-widget-sheet" class="icon-btn">✖</button>
+            </div>
+            <div id="ios-widget-auth-warning" class="auth-error" style="display: none; margin-bottom: 12px;">
+                Спочатку увійдіть в акаунт у Налаштуваннях, щоб згенерувати персональний токен віджета.
+            </div>
+            <ol class="ios-widget-steps">
+                <li>Встановіть безкоштовний додаток <strong>Scriptable</strong> з App Store.</li>
+                <li>Натисніть «+» у Scriptable та вставте скопійований код нижче.</li>
+                <li>Додайте віджет <strong>Scriptable</strong> (Small або Medium) на робочий стіл iPhone і оберіть цей скрипт.</li>
+            </ol>
+            <textarea id="ios-widget-code" class="ios-widget-code" readonly rows="8"></textarea>
+            <div style="display: flex; gap: 10px; margin-top: 12px;">
+                <button type="button" id="btn-copy-ios-widget" class="primary-btn" style="flex: 1;">📋 Копіювати код</button>
+                <button type="button" id="btn-rotate-widget-token" class="btn" style="padding: 12px 14px; border-radius: 12px; background: var(--surface-light); color: var(--text-primary); border: 1px solid var(--border-color); cursor: pointer;">🔄 Токен</button>
             </div>
         </div>
 

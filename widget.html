@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do Віджет</title>
+    <meta name="theme-color" content="#060608">
+    <link rel="manifest" href="widget-manifest.json">
+    <link rel="icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="src/widget.css?v=1">
+</head>
+
+<body>
+    <div class="widget-app">
+        <header class="widget-header">
+            <div class="widget-title-wrap">
+                <h1>Сьогодні</h1>
+                <span class="widget-date" id="widget-date"></span>
+            </div>
+            <div class="widget-header-actions">
+                <span class="widget-overdue-pill" id="widget-overdue-pill" style="display:none;">0 простроч.</span>
+                <button type="button" class="widget-icon-btn" id="widget-btn-refresh" title="Оновити">↻</button>
+                <a class="widget-icon-btn" href="index.html" target="_blank" title="Відкрити повний додаток">↗</a>
+            </div>
+        </header>
+
+        <section class="widget-progress-wrap">
+            <div class="widget-progress-meta">
+                <span id="widget-progress-count">0 / 0 виконано</span>
+                <strong id="widget-progress-pct">0%</strong>
+            </div>
+            <div class="widget-progress-track">
+                <div class="widget-progress-fill" id="widget-progress-fill" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <form class="widget-quick-add" id="widget-quick-form">
+            <input type="text" id="widget-quick-input" placeholder="+ Додати завдання на сьогодні..." autocomplete="off">
+            <button type="submit" aria-label="Додати">+</button>
+        </form>
+
+        <main class="widget-list-wrap">
+            <ul class="widget-task-list" id="widget-task-list"></ul>
+            <div class="widget-empty" id="widget-empty" style="display:none;">
+                <div class="widget-empty-icon">🎉</div>
+                <div class="widget-empty-title">На сьогодні все виконано!</div>
+                <div class="widget-empty-sub">Додай нове завдання вище або відпочинь</div>
+            </div>
+        </main>
+    </div>
+
+    <script src="src/constants.js?v=7"></script>
+    <script src="src/db.js?v=8"></script>
+    <script src="src/sync.js?v=1"></script>
+    <script src="src/widget.js?v=1"></script>
+</body>
+
+</html>
