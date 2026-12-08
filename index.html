@@ -9,13 +9,93 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
     <link rel="icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="src/style.css?v=18">
+    <link rel="stylesheet" href="src/style.css?v=19">
     <link rel="stylesheet" href="src/finance.css?v=2">
+    <link rel="stylesheet" href="src/desktop.css?v=1">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
+    <div class="desktop-shell" id="desktop-shell">
+        <!-- Desktop Left Sidebar (visible >= 960px) -->
+        <aside class="desktop-sidebar" id="desktop-sidebar">
+            <div class="desktop-brand">
+                <div class="desktop-brand-left">
+                    <div class="desktop-brand-logo">✓</div>
+                    <span class="desktop-brand-name">To-Do Pro</span>
+                </div>
+                <div class="streak-badge" id="desktop-streak-badge">🔥 0</div>
+            </div>
+
+            <div class="desktop-mode-switch">
+                <button type="button" class="desktop-mode-btn active" id="desktop-mode-todo">Завдання</button>
+                <button type="button" class="desktop-mode-btn" id="desktop-mode-finance">Фінанси</button>
+            </div>
+
+            <button type="button" class="desktop-primary-cta" id="desktop-btn-add">
+                <span>+</span> Нове завдання
+            </button>
+
+            <nav class="desktop-nav-section" id="desktop-nav-todo">
+                <div class="desktop-nav-label">Навігація</div>
+                <button type="button" class="desktop-nav-item active" data-desktop-target="view-list">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                    <span>Список завдань</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-target="view-calendar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>Календар</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-target="view-habits">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    <span>Привички</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-target="view-settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                    <span>Налаштування</span>
+                </button>
+            </nav>
+
+            <nav class="desktop-nav-section" id="desktop-nav-finance" style="display: none;">
+                <div class="desktop-nav-label">Фінанси</div>
+                <button type="button" class="desktop-nav-item active" data-desktop-fin-target="fin-view-overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="5" height="9" rx="1.5"/><rect x="9.5" y="4" width="5" height="17" rx="1.5"/><rect x="16" y="8" width="5" height="13" rx="1.5"/></svg>
+                    <span>Огляд</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-fin-target="fin-view-transactions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>
+                    <span>Транзакції</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-fin-target="fin-view-budgets">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                    <span>Бюджети та цілі</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-fin-target="fin-view-settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4"/></svg>
+                    <span>Налаштування</span>
+                </button>
+            </nav>
+
+            <div class="desktop-nav-section" id="desktop-cat-section">
+                <div class="desktop-nav-label">Категорії</div>
+                <div id="desktop-sidebar-categories"></div>
+            </div>
+
+            <div class="desktop-sidebar-footer">
+                <button type="button" class="desktop-widget-btn" id="desktop-btn-open-widget">
+                    <span>🪟</span> Міні-віджет (поверх вікон)
+                </button>
+                <button type="button" class="desktop-account-card" id="desktop-account-card">
+                    <span class="sync-dot offline" id="sidebar-sync-dot"></span>
+                    <div class="desktop-account-info">
+                        <div class="desktop-account-name" id="sidebar-account-name">Увійти в акаунт</div>
+                        <div class="desktop-account-status" id="sidebar-sync-status">Локальний режим</div>
+                    </div>
+                </button>
+            </div>
+        </aside>
+
     <div class="app-container">
         <!-- Header -->
         <header>
@@ -1275,6 +1355,59 @@
         </div>
 
     </div>
+
+        <!-- Desktop Right Context Panel (visible >= 1240px in Todo mode) -->
+        <aside class="desktop-right-panel" id="desktop-right-panel">
+            <div class="desktop-panel-card">
+                <div class="desktop-panel-title">⚡ Швидке завдання на сьогодні</div>
+                <form id="desktop-quick-add-form" style="display:flex; flex-direction:column; gap:8px;">
+                    <input type="text" id="desktop-quick-title" class="desktop-quick-input" placeholder="Що потрібно зробити?" autocomplete="off">
+                    <div class="desktop-quick-row">
+                        <select id="desktop-quick-cat" class="desktop-quick-select"></select>
+                        <button type="submit" class="desktop-quick-submit">Додати</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="desktop-panel-card">
+                <div class="desktop-panel-title">📊 Зведення дня</div>
+                <div class="desktop-stats-grid">
+                    <div class="desktop-stat-box">
+                        <div class="desktop-stat-num" id="desktop-stat-today">0</div>
+                        <div class="desktop-stat-label">Сьогодні</div>
+                    </div>
+                    <div class="desktop-stat-box">
+                        <div class="desktop-stat-num danger" id="desktop-stat-overdue">0</div>
+                        <div class="desktop-stat-label">Простроч.</div>
+                    </div>
+                    <div class="desktop-stat-box">
+                        <div class="desktop-stat-num success" id="desktop-stat-done">0</div>
+                        <div class="desktop-stat-label">Виконано</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="desktop-panel-card">
+                <div class="desktop-panel-title">
+                    <span>📅 Міні-календар</span>
+                    <span id="desktop-mini-cal-month" style="font-size:11px; color:var(--text-secondary); font-weight:500;"></span>
+                </div>
+                <div class="mini-cal-grid" id="desktop-mini-cal"></div>
+            </div>
+
+            <div class="desktop-panel-card">
+                <div class="desktop-panel-title">⌨️ Гарячі клавіші</div>
+                <div class="shortcuts-list">
+                    <div class="shortcut-row"><span>Нове завдання / операція</span><span class="shortcut-key">N</span></div>
+                    <div class="shortcut-row"><span>Пошук</span><span class="shortcut-key">/</span></div>
+                    <div class="shortcut-row"><span>Вкладки</span><span class="shortcut-key">1–4</span></div>
+                    <div class="shortcut-row"><span>Завдання ↔ Фінанси</span><span class="shortcut-key">F</span></div>
+                    <div class="shortcut-row"><span>Відкрити віджет</span><span class="shortcut-key">W</span></div>
+                    <div class="shortcut-row"><span>Закрити вікно</span><span class="shortcut-key">Esc</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
     <script src="src/audio.js?v=5"></script>
     <script src="src/constants.js?v=7"></script>
     <script src="src/utils.js?v=6"></script>
@@ -1282,6 +1415,7 @@
     <script src="src/sync.js?v=1"></script>
     <script src="src/script.js?v=21"></script>
     <script src="src/finance.js?v=3"></script>
+    <script src="src/desktop.js?v=1"></script>
 </body>
 
 </html>
