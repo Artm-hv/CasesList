@@ -480,6 +480,7 @@ const FinanceApp = (() => {
                     const mainToggle = document.getElementById('theme-toggle');
                     if (mainToggle) mainToggle.checked = false;
                 }
+                if (window.SyncApp) window.SyncApp.schedulePush(800);
             });
         }
         if (UI.btnResetData) {
@@ -2342,13 +2343,27 @@ const FinanceApp = (() => {
         }
     };
 
+    // Reload finance data on cloud sync
+    window.addEventListener('app:data-synced', async () => {
+        try {
+            await loadData();
+            if (state.active) {
+                renderActiveFinTab();
+            }
+        } catch (err) {
+            console.error('[Finance] Reload after sync failed:', err);
+        }
+    });
+
     // Public API
     return {
         init,
         open: openFinance,
         close: closeFinance,
         toggle: () => (state.active ? closeFinance() : openFinance()),
-        render: renderActiveFinTab
+        render: renderActiveFinTab,
+        isActive: () => state.active,
+        switchTab: switchFinTab
     };
 })();
 

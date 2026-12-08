@@ -2235,3 +2235,87 @@ input:checked + .slider:before {
     opacity: 0.7;
     margin-top: 4px;
 }
+
+/* ================= ACCOUNT & SYNC UI ================= */
+.settings-icon.green {
+    background: rgba(105, 240, 174, 0.15);
+    color: var(--success-color);
+}
+
+.settings-icon.red {
+    background: rgba(255, 82, 82, 0.15);
+    color: var(--danger-color);
+}
+
+.auth-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface-light);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.auth-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.auth-tab.active {
+    background: var(--primary-color);
+    color: #060608;
+}
+
+.auth-error {
+    background: rgba(255, 82, 82, 0.14);
+    border: 1px solid rgba(255, 82, 82, 0.4);
+    color: #ff8a80;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.auth-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.sync-dot.online {
+    background: var(--success-color);
+    box-shadow: 0 0 8px rgba(105, 240, 174, 0.6);
+}
+
+.sync-dot.syncing {
+    background: var(--primary-color);
+    animation: pulse-sync 1s infinite;
+}
+
+.sync-dot.offline {
+    background: var(--text-secondary);
+}
+
+.sync-dot.error {
+    background: var(--danger-color);
+}
+
+@keyframes pulse-sync {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+}

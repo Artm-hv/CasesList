@@ -1,7 +1,20 @@
 const DB = {
     instance: null,
+    onMutate: null,
+    _suppressNotify: false,
+
+    _notifyMutate: (storeName) => {
+        if (!DB._suppressNotify && typeof DB.onMutate === 'function') {
+            try {
+                DB.onMutate(storeName);
+            } catch (e) {
+                console.error('[DB] onMutate callback error:', e);
+            }
+        }
+    },
 
     init: () => new Promise((resolve, reject) => {
+        if (DB.instance) return resolve(DB.instance);
         const request = indexedDB.open(CONFIG.DB_NAME, CONFIG.DB_VERSION);
 
         request.onupgradeneeded = (e) => {
@@ -37,10 +50,13 @@ const DB = {
         request.onsuccess = async (e) => {
             DB.instance = e.target.result;
             try {
+                DB._suppressNotify = true;
                 await DB.initDefaultCategories();
                 await DB.initDefaultFinCategories();
             } catch (err) {
                 console.error('Failed to initialize default categories', err);
+            } finally {
+                DB._suppressNotify = false;
             }
             resolve(DB.instance);
         };
@@ -48,75 +64,52 @@ const DB = {
         request.onerror = (e) => reject(e.target.error);
     }),
 
-    /**
-     * General query for tasks
-     */
-    query: (mode, method, data = null) => new Promise((resolve, reject) => {
+    _runStoreOp: (storeName, mode, method, data = null) => new Promise((resolve, reject) => {
         if (!DB.instance) return reject('DB not initialized');
-        
-        const transaction = DB.instance.transaction(['tasks'], mode);
-        const store = transaction.objectStore('tasks');
-        const request = data ? store[method](data) : store[method]();
+
+        const payload = (mode === 'readwrite' && (method === 'put' || method === 'add') && data && typeof data === 'object')
+            ? { ...data, updatedAt: data.updatedAt || Date.now() }
+            : data;
+
+        const transaction = DB.instance.transaction([storeName], mode);
+        const store = transaction.objectStore(storeName);
+        const request = payload !== null ? store[method](payload) : store[method]();
 
         request.onsuccess = () => {
             if (mode === 'readonly') resolve(request.result);
         };
 
         if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
+            transaction.oncomplete = () => {
+                DB._notifyMutate(storeName);
+                resolve(request.result);
+            };
         }
 
         transaction.onerror = (e) => reject(e.target.error);
     }),
+
+    /**
+     * General query for tasks
+     */
+    query: (mode, method, data = null) => DB._runStoreOp('tasks', mode, method, data),
 
     /**
      * General query for habits
      */
-    habits: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        
-        const transaction = DB.instance.transaction(['habits'], mode);
-        const store = transaction.objectStore('habits');
-        const request = data ? store[method](data) : store[method]();
-
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
-        }
-
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+    habits: (mode, method, data = null) => DB._runStoreOp('habits', mode, method, data),
 
     /**
      * General query for categories
      */
-    categories: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        
-        const transaction = DB.instance.transaction(['categories'], mode);
-        const store = transaction.objectStore('categories');
-        const request = data ? store[method](data) : store[method]();
-
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
-        }
-
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+    categories: (mode, method, data = null) => DB._runStoreOp('categories', mode, method, data),
 
     /**
      * Initialize default categories if none exist
      */
     initDefaultCategories: () => new Promise((resolve, reject) => {
         if (!DB.instance) return reject('DB not initialized');
-        
+
         const transaction = DB.instance.transaction(['categories'], 'readonly');
         const store = transaction.objectStore('categories');
         const request = store.getAll();
@@ -129,7 +122,7 @@ const DB = {
                     { id: 'home', name: 'Дім', color: '#69f0ae', emoji: '🏠', order: 2000 },
                     { id: 'personal', name: 'Особисте', color: '#64b5f6', emoji: '👤', order: 3000 }
                 ];
-                
+
                 const writeTx = DB.instance.transaction(['categories'], 'readwrite');
                 const writeStore = writeTx.objectStore('categories');
                 defaults.forEach(c => writeStore.put(c));
@@ -145,74 +138,79 @@ const DB = {
     /**
      * General query for transactions
      */
-    transactions: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        const transaction = DB.instance.transaction(['transactions'], mode);
-        const store = transaction.objectStore('transactions');
-        const request = data ? store[method](data) : store[method]();
-
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
-        }
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+    transactions: (mode, method, data = null) => DB._runStoreOp('transactions', mode, method, data),
 
     /**
      * General query for finance categories
      */
-    finCategories: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        const transaction = DB.instance.transaction(['finCategories'], mode);
-        const store = transaction.objectStore('finCategories');
-        const request = data ? store[method](data) : store[method]();
-
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
-        }
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+    finCategories: (mode, method, data = null) => DB._runStoreOp('finCategories', mode, method, data),
 
     /**
      * General query for budgets
      */
-    budgets: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        const transaction = DB.instance.transaction(['budgets'], mode);
-        const store = transaction.objectStore('budgets');
-        const request = data ? store[method](data) : store[method]();
-
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
-        }
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+    budgets: (mode, method, data = null) => DB._runStoreOp('budgets', mode, method, data),
 
     /**
      * General query for savings goals
      */
-    savingsGoals: (mode, method, data = null) => new Promise((resolve, reject) => {
-        if (!DB.instance) return reject('DB not initialized');
-        const transaction = DB.instance.transaction(['savingsGoals'], mode);
-        const store = transaction.objectStore('savingsGoals');
-        const request = data ? store[method](data) : store[method]();
+    savingsGoals: (mode, method, data = null) => DB._runStoreOp('savingsGoals', mode, method, data),
 
-        request.onsuccess = () => {
-            if (mode === 'readonly') resolve(request.result);
-        };
-        if (mode === 'readwrite') {
-            transaction.oncomplete = () => resolve(request.result);
+    /**
+     * Export all 7 object stores as a plain JS object for cloud sync
+     */
+    exportAll: async () => {
+        if (!DB.instance) await DB.init();
+        const storeNames = ['tasks', 'habits', 'categories', 'transactions', 'finCategories', 'budgets', 'savingsGoals'];
+        const snapshot = {};
+        for (const name of storeNames) {
+            snapshot[name] = await new Promise((resolve, reject) => {
+                const tx = DB.instance.transaction([name], 'readonly');
+                const req = tx.objectStore(name).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = (e) => reject(e.target.error);
+            });
         }
-        transaction.onerror = (e) => reject(e.target.error);
-    }),
+        snapshot.settings = {
+            theme: localStorage.getItem('theme') || 'dark'
+        };
+        return snapshot;
+    },
+
+    /**
+     * Import snapshot into all 7 object stores (optionally merging instead of replacing)
+     */
+    importAll: async (snapshot, { merge = false } = {}) => {
+        if (!snapshot || typeof snapshot !== 'object') return;
+        if (!DB.instance) await DB.init();
+
+        const storeNames = ['tasks', 'habits', 'categories', 'transactions', 'finCategories', 'budgets', 'savingsGoals'];
+        DB._suppressNotify = true;
+        try {
+            await new Promise((resolve, reject) => {
+                const tx = DB.instance.transaction(storeNames, 'readwrite');
+                for (const name of storeNames) {
+                    if (!Array.isArray(snapshot[name])) continue;
+                    const store = tx.objectStore(name);
+                    if (!merge) {
+                        store.clear();
+                    }
+                    for (const item of snapshot[name]) {
+                        if (item && item.id !== undefined) {
+                            store.put(item);
+                        }
+                    }
+                }
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
+            });
+
+            if (snapshot.settings && snapshot.settings.theme) {
+                localStorage.setItem('theme', snapshot.settings.theme);
+            }
+        } finally {
+            DB._suppressNotify = false;
+        }
+    },
 
     /**
      * Initialize default finance categories if none exist

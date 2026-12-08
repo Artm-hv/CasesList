@@ -197,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.add('light-theme');
                 localStorage.setItem('theme', 'light');
             }
+            if (window.SyncApp) window.SyncApp.schedulePush(800);
         });
     }
     initTheme();
@@ -2464,5 +2465,23 @@ document.addEventListener('DOMContentLoaded', () => {
         initNotifications();
         renderList();
         renderCalendar();
+        if (window.SyncApp) {
+            window.SyncApp.init();
+        }
+    });
+
+    window.addEventListener('app:data-synced', async () => {
+        try {
+            await loadCategories();
+            renderCategoryTabs();
+            populateTaskCategorySelect();
+            renderList();
+            renderCalendar();
+            if (typeof renderHabits === 'function') {
+                renderHabits();
+            }
+        } catch (err) {
+            console.error('[App] Re-render after sync failed:', err);
+        }
     });
 });

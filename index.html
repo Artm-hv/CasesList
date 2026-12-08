@@ -187,6 +187,64 @@
         <!-- View 4: Settings -->
         <main class="content tab-view" id="view-settings" style="display: none;">
             <div class="settings-container">
+                <!-- Group 0: Account & Cloud Sync -->
+                <div class="settings-group">
+                    <div class="settings-label">Акаунт і синхронізація</div>
+                    <div class="settings-list">
+                        <button class="settings-item" id="btn-open-account">
+                            <div class="settings-item-left">
+                                <div class="settings-icon green">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title" id="settings-account-title">Увійти або зареєструватись</div>
+                                    <div class="settings-item-desc" id="settings-account-desc">Синхронізація завдань, звичок і фінансів між ПК та iPhone</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                        <button class="settings-item" id="btn-sync-now" style="display: none;">
+                            <div class="settings-item-left">
+                                <div class="settings-icon blue">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <polyline points="23 4 23 10 17 10" />
+                                        <polyline points="1 20 1 14 7 14" />
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Синхронізувати зараз</div>
+                                    <div class="settings-item-desc">Об'єднати та оновити дані з хмарою</div>
+                                </div>
+                            </div>
+                        </button>
+                        <button class="settings-item" id="btn-logout-account" style="display: none;">
+                            <div class="settings-item-left">
+                                <div class="settings-icon red">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" y1="12" x2="9" y2="12" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title" style="color: var(--danger-color);">Вийти з акаунту</div>
+                                    <div class="settings-item-desc">Локальні дані залишаться на пристрої</div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Group 1: General -->
                 <div class="settings-group">
                     <div class="settings-label">Загальні</div>
@@ -1191,13 +1249,39 @@
             </div>
         </div>
 
+        <!-- Auth Bottom Sheet (Login / Register) -->
+        <div id="auth-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
+            <div class="sheet-header">
+                <h2 id="auth-sheet-title">Вхід в акаунт</h2>
+                <button id="close-auth-sheet" class="icon-btn">✖</button>
+            </div>
+            <div class="auth-mode-tabs">
+                <button type="button" class="auth-tab active" id="auth-tab-login">Вхід</button>
+                <button type="button" class="auth-tab" id="auth-tab-register">Реєстрація</button>
+            </div>
+            <form id="auth-form" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label for="auth-username">Логін</label>
+                    <input type="text" id="auth-username" required autocomplete="username" minlength="3" maxlength="32" placeholder="Наприклад, artem">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Пароль</label>
+                    <input type="password" id="auth-password" required autocomplete="current-password" minlength="6" placeholder="Мінімум 6 символів">
+                </div>
+                <div id="auth-error" class="auth-error" style="display: none;"></div>
+                <p class="auth-hint">При вході всі локальні завдання, звички та фінанси на цьому пристрої безпечно об'єднаються з хмарою.</p>
+                <button type="submit" id="auth-submit-btn" class="primary-btn" style="width: 100%;">Увійти та синхронізувати</button>
+            </form>
+        </div>
+
     </div>
     <script src="src/audio.js?v=5"></script>
     <script src="src/constants.js?v=7"></script>
     <script src="src/utils.js?v=6"></script>
-    <script src="src/db.js?v=7"></script>
-    <script src="src/script.js?v=20"></script>
-    <script src="src/finance.js?v=2"></script>
+    <script src="src/db.js?v=8"></script>
+    <script src="src/sync.js?v=1"></script>
+    <script src="src/script.js?v=21"></script>
+    <script src="src/finance.js?v=3"></script>
 </body>
 
 </html>
