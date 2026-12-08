@@ -1988,7 +1988,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!habits.length) {
             tbl.style.gridTemplateColumns = '1fr';
-            tbl.innerHTML = '<div class="ht-empty"><div class="ht-empty-icon">📋</div><p>Поки немає звичок.<br>Додайте першу!</p></div>';
+            tbl.innerHTML = '<div class="ht-empty" style="cursor:pointer;"><div class="ht-empty-icon">📋</div><p>Поки немає звичок.<br>Додайте першу!</p></div>';
+            const emptyBox = tbl.querySelector('.ht-empty');
+            if (emptyBox) emptyBox.addEventListener('click', () => openHabitSheet());
             if (UI.habits.linePath) UI.habits.linePath.setAttribute('d', '');
             if (UI.habits.lineFill) UI.habits.lineFill.setAttribute('d', '');
             if (UI.habits.donutRing) UI.habits.donutRing.style.strokeDashoffset = DONUT_C;

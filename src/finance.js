@@ -1653,7 +1653,8 @@ const FinanceApp = (() => {
             UI.catPickerList.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-secondary);">Категорій не знайдено</div>';
         } else {
             cats.forEach(c => {
-                const item = document.createElement('div');
+                const item = document.createElement('button');
+                item.type = 'button';
                 item.className = `fin-cat-picker-item ${UI.txSelectedCatId === c.id ? 'active' : ''}`;
                 item.innerHTML = `
                     <div class="fin-cat-picker-item-left">
@@ -1662,7 +1663,8 @@ const FinanceApp = (() => {
                     </div>
                     <span class="fin-cat-picker-item-check">✓</span>
                 `;
-                item.addEventListener('click', () => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     UI.txSelectedCatId = c.id;
                     updateSelectedCategoryDisplay();
                     UI.catPickerSheet.classList.remove('open');
@@ -2366,6 +2368,8 @@ const FinanceApp = (() => {
         switchTab: switchFinTab
     };
 })();
+
+window.FinanceApp = FinanceApp;
 
 // Initialize when DOM and DB are ready
 if (document.readyState === 'loading') {

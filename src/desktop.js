@@ -37,9 +37,11 @@ const DesktopApp = (() => {
 
         const ctaBtn = document.getElementById('desktop-btn-add');
         if (ctaBtn) {
+            const activeTodoBtn = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn.active');
+            const isHabits = !isFinance && activeTodoBtn && activeTodoBtn.dataset.target === 'view-habits';
             ctaBtn.innerHTML = isFinance
                 ? '<span>+</span> Нова операція'
-                : '<span>+</span> Нове завдання';
+                : (isHabits ? '<span>+</span> Нова звичка' : '<span>+</span> Нове завдання');
         }
     };
 
@@ -51,6 +53,7 @@ const DesktopApp = (() => {
             document.querySelectorAll('#desktop-nav-todo .desktop-nav-item').forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.desktopTarget === target);
             });
+            syncModeUI();
         }
 
         const activeFinBtn = document.querySelector('#finance-bottom-nav .fin-nav-btn.active');

@@ -2344,3 +2344,30 @@ input:checked + .slider:before {
     resize: none;
     outline: none;
 }
+
+.ht-add-btn {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(179, 136, 255, 0.4);
+    background: rgba(179, 136, 255, 0.14);
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.ht-add-btn:hover {
+    background: rgba(179, 136, 255, 0.25);
+}
+
+/* Nested sub-sheets always sit cleanly above parent modals */
+#fin-cat-picker-sheet.open,
+#category-form-sheet.open,
+#fin-category-form-sheet.open,
+#fin-deposit-sheet.open,
+#fin-date-filter-sheet.open,
+#notif-sheet.open {
+    z-index: 150 !important;
+}
