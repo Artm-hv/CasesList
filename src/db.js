@@ -68,7 +68,7 @@ const DB = {
         if (!DB.instance) return reject('DB not initialized');
 
         const payload = (mode === 'readwrite' && (method === 'put' || method === 'add') && data && typeof data === 'object')
-            ? { ...data, updatedAt: data.updatedAt || Date.now() }
+            ? { ...data, updatedAt: Date.now() }
             : data;
 
         const transaction = DB.instance.transaction([storeName], mode);

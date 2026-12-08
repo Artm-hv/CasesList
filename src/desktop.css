@@ -346,16 +346,25 @@
         border-radius: 20px !important;
         transform: translate(-50%, -46%) scale(0.96) !important;
         opacity: 0;
-        pointer-events: none;
-        transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease !important;
+        visibility: hidden;
+        pointer-events: none !important;
+        z-index: 100;
+        transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0.2s ease !important;
         box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
         border: 1px solid var(--border-color);
+    }
+
+    .bottom-sheet:not(.open),
+    .bottom-sheet:not(.open) * {
+        pointer-events: none !important;
     }
 
     .bottom-sheet.open {
         transform: translate(-50%, -50%) scale(1) !important;
         opacity: 1;
-        pointer-events: auto;
+        visibility: visible;
+        pointer-events: auto !important;
+        z-index: 120;
     }
 
     .bottom-sheet::before {

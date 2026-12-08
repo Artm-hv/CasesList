@@ -140,8 +140,9 @@ const DesktopApp = (() => {
                 }
                 if (t.completed) {
                     let cStr = null;
-                    if (t.completedAt) {
-                        const cd = new Date(t.completedAt);
+                    const compTs = t.completionDate || t.completedAt;
+                    if (compTs) {
+                        const cd = new Date(compTs);
                         cStr = `${cd.getFullYear()}-${String(cd.getMonth() + 1).padStart(2, '0')}-${String(cd.getDate()).padStart(2, '0')}`;
                     }
                     if (dueStr === todayStr || cStr === todayStr) completedToday++;
@@ -357,16 +358,19 @@ const DesktopApp = (() => {
                 const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
                 const newTask = {
-                    id: Date.now(),
+                    id: Date.now().toString(),
                     title,
-                    category: catSelect?.value || 'personal',
+                    description: '',
+                    categoryId: catSelect?.value || '',
                     priority: 'medium',
-                    dueDate: `${todayStr}T23:59`,
+                    dueDate: todayStr,
                     allDay: true,
                     recurrence: 'none',
-                    desc: '',
                     subtasks: [],
+                    notifications: [],
+                    notified: false,
                     completed: false,
+                    completionDate: null,
                     createdAt: Date.now(),
                     updatedAt: Date.now(),
                     order: Date.now()

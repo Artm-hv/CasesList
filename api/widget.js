@@ -58,7 +58,7 @@ export default async function handler(req, res) {
           return res.status(404).json({ error: 'Завдання не знайдено' });
         }
         task.completed = !task.completed;
-        task.completedAt = task.completed ? Date.now() : null;
+        task.completionDate = task.completed ? Date.now() : null;
         task.updatedAt = Date.now();
       } else if (action === 'add') {
         const cleanTitle = typeof title === 'string' ? title.trim() : '';
@@ -75,16 +75,19 @@ export default async function handler(req, res) {
         const todayStr = `${localNow.getFullYear()}-${String(localNow.getMonth() + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}`;
 
         const newTask = {
-          id: Date.now(),
+          id: Date.now().toString(),
           title: cleanTitle,
-          category: category || (data.categories?.[0]?.id || 'personal'),
+          description: '',
+          categoryId: category || (data.categories?.[0]?.id || 'personal'),
           priority: priority || 'medium',
-          dueDate: `${todayStr}T23:59`,
+          dueDate: todayStr,
           allDay: true,
           recurrence: 'none',
-          desc: '',
           subtasks: [],
+          notifications: [],
+          notified: false,
           completed: false,
+          completionDate: null,
           createdAt: Date.now(),
           updatedAt: Date.now(),
           order: Date.now()

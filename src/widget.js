@@ -55,8 +55,9 @@
 
             if (t.completed) {
                 let compStr = null;
-                if (t.completedAt) {
-                    const cd = new Date(t.completedAt);
+                const compTs = t.completionDate || t.completedAt;
+                if (compTs) {
+                    const cd = new Date(compTs);
                     compStr = `${cd.getFullYear()}-${String(cd.getMonth() + 1).padStart(2, '0')}-${String(cd.getDate()).padStart(2, '0')}`;
                 }
                 if (isDueToday || compStr === todayStr) {
@@ -72,7 +73,7 @@
                 activeItems.push({
                     ...t,
                     isOverdue,
-                    catObj: catMap.get(t.category)
+                    catObj: catMap.get(t.categoryId || t.category)
                 });
             }
         }
@@ -127,7 +128,7 @@
                 const updated = {
                     ...item,
                     completed: true,
-                    completedAt: Date.now(),
+                    completionDate: Date.now(),
                     updatedAt: Date.now()
                 };
                 delete updated.isOverdue;
@@ -181,16 +182,19 @@
                 if (!title) return;
                 const todayStr = getTodayStr();
                 const newTask = {
-                    id: Date.now(),
+                    id: Date.now().toString(),
                     title,
-                    category: 'personal',
+                    description: '',
+                    categoryId: 'personal',
                     priority: 'medium',
-                    dueDate: `${todayStr}T23:59`,
+                    dueDate: todayStr,
                     allDay: true,
                     recurrence: 'none',
-                    desc: '',
                     subtasks: [],
+                    notifications: [],
+                    notified: false,
                     completed: false,
+                    completionDate: null,
                     createdAt: Date.now(),
                     updatedAt: Date.now(),
                     order: Date.now()

@@ -26,6 +26,7 @@ const SyncApp = (() => {
         pushTimer: null,
         pollTimer: null,
         isSyncing: false,
+        hasPendingPush: false,
         authMode: 'login', // 'login' | 'register'
         channel: null
     };
@@ -190,6 +191,7 @@ const SyncApp = (() => {
         }
 
         state.isSyncing = true;
+        state.hasPendingPush = false;
         setStatus('syncing');
 
         try {
@@ -214,6 +216,7 @@ const SyncApp = (() => {
             setStatus('synced');
             return true;
         } catch (err) {
+            state.hasPendingPush = true;
             console.warn('[Sync] Push failed:', err.message);
             setStatus(navigator.onLine ? 'error' : 'offline');
             return false;
@@ -222,14 +225,27 @@ const SyncApp = (() => {
         }
     };
 
-    const schedulePush = (delayMs = 1500) => {
+    const schedulePush = (delayMs = 800) => {
         notifyLocalChange();
         if (!isLoggedIn()) return;
+        state.hasPendingPush = true;
         if (state.pushTimer) clearTimeout(state.pushTimer);
         state.pushTimer = setTimeout(() => {
             state.pushTimer = null;
             push({ mode: 'replace' });
         }, delayMs);
+    };
+
+    const syncNow = async () => {
+        if (!isLoggedIn()) return false;
+        if (state.pushTimer) {
+            clearTimeout(state.pushTimer);
+            state.pushTimer = null;
+        }
+        if (state.hasPendingPush) {
+            return await push({ mode: 'replace' });
+        }
+        return await pull({ silent: false, forceApply: true });
     };
 
     /**
@@ -517,7 +533,7 @@ Script.complete();`;
 
         const btnSyncNow = document.getElementById('btn-sync-now');
         if (btnSyncNow) {
-            btnSyncNow.addEventListener('click', () => push({ mode: 'merge' }));
+            btnSyncNow.addEventListener('click', () => syncNow());
         }
 
         const btnLogout = document.getElementById('btn-logout-account');
@@ -622,7 +638,7 @@ Script.complete();`;
     const init = async () => {
         // Hook DB writes -> debounced push
         DB.onMutate = () => {
-            schedulePush(1500);
+            schedulePush(800);
         };
 
         // Cross-tab BroadcastChannel (syncs main app <-> PC widget instantly)
@@ -667,12 +683,12 @@ Script.complete();`;
             if (isLoggedIn()) setStatus('offline');
         });
 
-        // Periodic pull every 30s while active
+        // Periodic pull every 10s while active
         state.pollTimer = setInterval(() => {
-            if (document.visibilityState === 'visible' && isLoggedIn() && navigator.onLine) {
+            if (document.visibilityState === 'visible' && isLoggedIn() && navigator.onLine && !state.hasPendingPush) {
                 pull({ silent: true });
             }
-        }, 30000);
+        }, 10000);
     };
 
     return {

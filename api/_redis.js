@@ -138,9 +138,9 @@ export function mergeCollection(serverArr = [], clientArr = []) {
     if (!existing) {
       map.set(key, item);
     } else {
-      const serverTs = Number(existing.updatedAt || existing.completedAt || existing.createdAt || 0);
-      const clientTs = Number(item.updatedAt || item.completedAt || item.createdAt || 0);
-      if (clientTs >= serverTs) {
+      const serverTs = Number(existing.updatedAt || existing.completionDate || existing.completedAt || existing.createdAt || 0);
+      const clientTs = Number(item.updatedAt || item.completionDate || item.completedAt || item.createdAt || 0);
+      if (clientTs > serverTs) {
         map.set(key, item);
       }
     }
@@ -207,8 +207,9 @@ export function buildWidgetPayload(syncData, nowDate = new Date(), tzOffsetMinut
     if (task.completed) {
       // Count completed if due today or completed today
       let completedDateStr = null;
-      if (task.completedAt) {
-        const cDate = new Date(task.completedAt);
+      const compTs = task.completionDate || task.completedAt;
+      if (compTs) {
+        const cDate = new Date(compTs);
         if (!Number.isNaN(cDate.getTime())) {
           let cLocal = cDate;
           if (typeof tzOffsetMinutes === 'number' && !Number.isNaN(tzOffsetMinutes)) {
@@ -230,14 +231,15 @@ export function buildWidgetPayload(syncData, nowDate = new Date(), tzOffsetMinut
     }
 
     if (isOverdue || isDueToday) {
-      const cat = catMap.get(task.category);
+      const catId = task.categoryId || task.category || '';
+      const cat = catMap.get(catId);
       activeItems.push({
         id: task.id,
         title: task.title || 'Без назви',
         dueDate: task.dueDate || null,
         allDay: Boolean(task.allDay),
         priority: task.priority || 'medium',
-        category: task.category || 'personal',
+        categoryId: catId,
         categoryName: cat?.name || '',
         categoryEmoji: cat?.emoji || '📌',
         categoryColor: cat?.color || '#b388ff',
