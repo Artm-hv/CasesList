@@ -11,6 +11,7 @@
     <link rel="icon" href="assets/apple-touch-icon.png">
     <link rel="stylesheet" href="src/style.css?v=20">
     <link rel="stylesheet" href="src/finance.css?v=2">
+    <link rel="stylesheet" href="src/calories.css?v=1">
     <link rel="stylesheet" href="src/desktop.css?v=3">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -31,6 +32,7 @@
             <div class="desktop-mode-switch">
                 <button type="button" class="desktop-mode-btn active" id="desktop-mode-todo">Завдання</button>
                 <button type="button" class="desktop-mode-btn" id="desktop-mode-finance">Фінанси</button>
+                <button type="button" class="desktop-mode-btn" id="desktop-mode-calories">Калорії</button>
             </div>
 
             <button type="button" class="desktop-primary-cta" id="desktop-btn-add">
@@ -77,6 +79,26 @@
                 </button>
             </nav>
 
+            <nav class="desktop-nav-section" id="desktop-nav-calories" style="display: none;">
+                <div class="desktop-nav-label">Калорії</div>
+                <button type="button" class="desktop-nav-item active" data-desktop-cal-target="cal-view-diary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+                    <span>Щоденник</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-cal-target="cal-view-foods">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>
+                    <span>Продукти</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-cal-target="cal-view-stats">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+                    <span>Статистика</span>
+                </button>
+                <button type="button" class="desktop-nav-item" data-desktop-cal-target="cal-view-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Профіль і норма</span>
+                </button>
+            </nav>
+
             <div class="desktop-nav-section" id="desktop-cat-section">
                 <div class="desktop-nav-label">Категорії</div>
                 <div id="desktop-sidebar-categories"></div>
@@ -116,6 +138,17 @@
                             <circle cx="12" cy="12" r="4.5" fill="var(--bg-color)" />
                         </svg>
                         <svg id="icon-back-todo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="btn-calories-toggle" title="Калькулятор калорій" aria-label="Калькулятор калорій">
+                        <svg id="icon-cal-apple" viewBox="0 0 24 24" width="22" height="22" fill="none">
+                            <path d="M12 20.5c1.4 0 2.6.9 3.8.9 2.7 0 5.2-6.8 5.2-10.6a4.4 4.4 0 0 0-4.5-4.3c-1.9 0-3.5 1.2-4.5 1.7-1-.5-2.6-1.7-4.5-1.7A4.4 4.4 0 0 0 3 10.8C3 14.6 5.5 21.4 8.2 21.4c1.2 0 2.4-.9 3.8-.9Z" fill="#69f0ae" fill-opacity="0.22" stroke="#69f0ae" stroke-width="1.9" stroke-linejoin="round" />
+                            <path d="M12 6.5c0-2 1.2-3.5 3-4" stroke="#ffb74d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M12 10.8c1.5 1.1 2.2 2.4 2.2 3.7a2.2 2.2 0 1 1-4.4 0c0-1.3.7-2.6 2.2-3.7Z" fill="#ff7043" />
+                        </svg>
+                        <svg id="icon-cal-back" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
                             <path d="M9 11l3 3L22 4"/>
                             <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
                         </svg>
@@ -786,6 +819,516 @@
             </div>
         </main>
 
+        <!-- ================= CALORIES VIEWS ================= -->
+        <!-- View: Calories Diary -->
+        <main class="content calories-tab-view" id="cal-view-diary" style="display: none;">
+            <!-- Date switcher & quick actions -->
+            <div class="cal-date-bar">
+                <div class="cal-date-nav-row">
+                    <button type="button" class="icon-btn cal-date-nav-btn" id="cal-date-prev" aria-label="Попередній день">‹</button>
+                    <div class="cal-date-pill">
+                        <span id="cal-date-label">Сьогодні</span>
+                        <input type="date" id="cal-date-input" aria-label="Обрати дату">
+                    </div>
+                    <button type="button" class="icon-btn cal-date-nav-btn" id="cal-date-next" aria-label="Наступний день">›</button>
+                </div>
+                <div class="cal-quick-actions-row">
+                    <button type="button" class="cal-quick-btn" id="cal-btn-today">Сьогодні</button>
+                    <button type="button" class="cal-quick-btn" id="cal-btn-copy-day">📋 Копіювати вчора</button>
+                    <button type="button" class="cal-quick-btn" id="cal-btn-quick-kcal">⚡ Швидкі ккал</button>
+                </div>
+            </div>
+
+            <!-- Hero Calorie Ring & Macros Card -->
+            <div class="cal-card cal-hero-card">
+                <div class="cal-hero-top">
+                    <div class="cal-ring-wrap">
+                        <svg class="cal-ring-svg" viewBox="0 0 180 180">
+                            <circle class="cal-ring-track" cx="90" cy="90" r="74" fill="none" stroke-width="12" />
+                            <circle id="cal-ring-progress" class="cal-ring-progress" cx="90" cy="90" r="74" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="464.96" stroke-dashoffset="464.96" transform="rotate(-90 90 90)" />
+                            <circle id="cal-ring-over" class="cal-ring-over" cx="90" cy="90" r="74" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="464.96" stroke-dashoffset="464.96" transform="rotate(-90 90 90)" />
+                        </svg>
+                        <div class="cal-ring-center">
+                            <div class="cal-remaining-val" id="cal-remaining-val">2000</div>
+                            <div class="cal-remaining-label" id="cal-remaining-label">залишилось ккал</div>
+                        </div>
+                    </div>
+
+                    <div class="cal-balance-badge" id="cal-balance-badge">⚪ Почніть день</div>
+
+                    <div class="cal-hero-metrics">
+                        <div class="cal-hero-metric">
+                            <span class="cal-metric-label">Спожито</span>
+                            <strong class="cal-metric-val" id="cal-eaten-val">0</strong>
+                        </div>
+                        <div class="cal-hero-metric">
+                            <span class="cal-metric-label">Спалено</span>
+                            <strong class="cal-metric-val burned" id="cal-burned-val">0</strong>
+                        </div>
+                        <div class="cal-hero-metric">
+                            <span class="cal-metric-label">Норма</span>
+                            <strong class="cal-metric-val" id="cal-goal-val">2000</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cal-macros-grid">
+                    <div class="cal-macro-item protein">
+                        <div class="cal-macro-head">
+                            <span class="cal-macro-name">Білки</span>
+                            <span class="cal-macro-val" id="cal-macro-p-val">0 / 150 г</span>
+                        </div>
+                        <div class="cal-macro-track">
+                            <div class="cal-macro-fill" id="cal-macro-p-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="cal-macro-item fat">
+                        <div class="cal-macro-head">
+                            <span class="cal-macro-name">Жири</span>
+                            <span class="cal-macro-val" id="cal-macro-f-val">0 / 67 г</span>
+                        </div>
+                        <div class="cal-macro-track">
+                            <div class="cal-macro-fill" id="cal-macro-f-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="cal-macro-item carbs">
+                        <div class="cal-macro-head">
+                            <span class="cal-macro-name">Вуглеводи</span>
+                            <span class="cal-macro-val" id="cal-macro-c-val">0 / 200 г</span>
+                        </div>
+                        <div class="cal-macro-track">
+                            <div class="cal-macro-fill" id="cal-macro-c-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="cal-macro-item fiber">
+                        <div class="cal-macro-head">
+                            <span class="cal-macro-name">Клітковина</span>
+                            <span class="cal-macro-val" id="cal-macro-fiber-val">0 / 30 г</span>
+                        </div>
+                        <div class="cal-macro-track">
+                            <div class="cal-macro-fill" id="cal-macro-fiber-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cal-sugar-row">
+                    <span>🍬 Цукор за день:</span>
+                    <span class="cal-sugar-pill" id="cal-sugar-val">0 г</span>
+                </div>
+            </div>
+
+            <!-- Meals Accordion -->
+            <div id="cal-meals-container" class="cal-meals-container"></div>
+
+            <!-- Water Tracker Card -->
+            <div class="cal-card cal-water-card">
+                <div class="cal-card-header">
+                    <h3>💧 Вода</h3>
+                    <span class="cal-water-counter"><span id="cal-water-val">0</span> / <span id="cal-water-goal">2500</span> мл</span>
+                </div>
+                <div class="cal-water-progress-track">
+                    <div class="cal-water-progress-fill" id="cal-water-bar" style="width: 0%;"></div>
+                </div>
+                <div class="cal-water-glasses" id="cal-water-glasses"></div>
+                <div class="cal-water-actions">
+                    <button type="button" class="cal-water-btn" id="cal-water-minus">−250</button>
+                    <button type="button" class="cal-water-btn primary" id="cal-water-plus-250">+250 мл</button>
+                    <button type="button" class="cal-water-btn primary" id="cal-water-plus-500">+500 мл</button>
+                    <button type="button" class="cal-water-btn" id="cal-water-custom-btn">Інше</button>
+                </div>
+            </div>
+
+            <!-- Activity Tracker Card -->
+            <div class="cal-card cal-activity-card">
+                <div class="cal-card-header">
+                    <h3>🏃 Активність</h3>
+                    <div class="cal-activity-header-right">
+                        <span class="cal-activity-total" id="cal-activity-total">0 ккал</span>
+                        <button type="button" class="cal-btn-sm" id="cal-btn-add-activity">+ Вправа</button>
+                    </div>
+                </div>
+                <div id="cal-activities-list" class="cal-activities-list"></div>
+            </div>
+        </main>
+
+        <!-- View: Calories Foods & Recipes Catalog -->
+        <main class="content calories-tab-view" id="cal-view-foods" style="display: none;">
+            <div class="cal-search-row">
+                <input type="text" id="cal-foods-search" class="cal-search-input" placeholder="Пошук продукту (укр / PL / штрих-код 590...)" autocomplete="off">
+                <button type="button" class="cal-online-btn" id="cal-btn-online-search">🌐 PL / Світ</button>
+            </div>
+            <div id="cal-online-status" class="cal-online-status" style="display: none;"></div>
+
+            <div class="cal-region-bar">
+                <button type="button" class="cal-region-pill active" data-region="all">🌍 Всі</button>
+                <button type="button" class="cal-region-pill" data-region="ua">🇺🇦 Україна</button>
+                <button type="button" class="cal-region-pill" data-region="pl">🇵🇱 Польща</button>
+            </div>
+
+            <div class="cal-foods-tabs">
+                <button type="button" class="cal-foods-tab active" data-food-tab="all">Усі</button>
+                <button type="button" class="cal-foods-tab" data-food-tab="favorites">⭐ Улюблені</button>
+                <button type="button" class="cal-foods-tab" data-food-tab="recent">🕒 Останні</button>
+                <button type="button" class="cal-foods-tab" data-food-tab="custom">👤 Мої</button>
+                <button type="button" class="cal-foods-tab" data-food-tab="recipes">🍳 Страви</button>
+            </div>
+
+            <div class="cal-foods-actions">
+                <button type="button" class="cal-action-btn" id="cal-btn-new-custom-food">+ Свій продукт</button>
+                <button type="button" class="cal-action-btn secondary" id="cal-btn-new-recipe">+ Нова страва</button>
+            </div>
+
+            <div id="cal-food-cats-scroll" class="cal-food-cats-scroll"></div>
+            <div id="cal-foods-list" class="cal-foods-list"></div>
+        </main>
+
+        <!-- View: Calories Stats & Weight -->
+        <main class="content calories-tab-view" id="cal-view-stats" style="display: none;">
+            <div class="cal-stats-period-bar">
+                <button type="button" class="cal-stats-period-pill active" data-days="7">7 днів</button>
+                <button type="button" class="cal-stats-period-pill" data-days="30">30 днів</button>
+                <button type="button" class="cal-stats-period-pill" data-days="90">90 днів</button>
+            </div>
+
+            <div class="cal-kpi-grid">
+                <div class="cal-kpi-card">
+                    <div class="cal-kpi-val" id="cal-stat-avg-kcal">0</div>
+                    <div class="cal-kpi-label">Сер. ккал / день</div>
+                </div>
+                <div class="cal-kpi-card">
+                    <div class="cal-kpi-val" id="cal-stat-streak">0</div>
+                    <div class="cal-kpi-label">Серія днів 🔥</div>
+                </div>
+                <div class="cal-kpi-card">
+                    <div class="cal-kpi-val" id="cal-stat-avg-protein">0 г</div>
+                    <div class="cal-kpi-label">Сер. білок</div>
+                </div>
+                <div class="cal-kpi-card">
+                    <div class="cal-kpi-val" id="cal-stat-avg-water">0 мл</div>
+                    <div class="cal-kpi-label">Сер. вода</div>
+                </div>
+            </div>
+
+            <!-- Calorie Trend Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>📊 Динаміка калорій</h3>
+                </div>
+                <div class="cal-chart-box">
+                    <canvas id="cal-kcal-chart"></canvas>
+                    <div id="cal-kcal-empty" class="cal-empty-state" style="display: none;">Немає записів за обраний період</div>
+                </div>
+            </div>
+
+            <!-- Macro Balance Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>🥗 Баланс БЖВ</h3>
+                </div>
+                <div class="cal-donut-box">
+                    <canvas id="cal-macro-chart"></canvas>
+                    <div id="cal-macro-empty" class="cal-empty-state" style="display: none;">Додайте продукти для аналізу БЖВ</div>
+                </div>
+                <div id="cal-macro-legend" class="cal-macro-legend"></div>
+            </div>
+
+            <!-- Compliance Heatmap Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>🗓️ Дотримання норми</h3>
+                </div>
+                <div id="cal-compliance-grid" class="cal-compliance-grid"></div>
+            </div>
+
+            <!-- Weight & BMI Card -->
+            <div class="cal-card cal-weight-card">
+                <div class="cal-card-header">
+                    <h3>⚖️ Вага та ІМТ</h3>
+                    <button type="button" class="cal-btn-sm" id="cal-btn-log-weight">+ Замір</button>
+                </div>
+                <div class="cal-weight-summary">
+                    <div class="cal-weight-stat">
+                        <span class="cal-weight-lbl">Поточна</span>
+                        <strong id="cal-current-weight">—</strong>
+                    </div>
+                    <div class="cal-weight-stat">
+                        <span class="cal-weight-lbl">Ціль</span>
+                        <strong id="cal-target-weight-display">—</strong>
+                    </div>
+                    <div class="cal-weight-stat">
+                        <span class="cal-weight-lbl">Різниця</span>
+                        <strong id="cal-weight-diff">—</strong>
+                    </div>
+                    <div class="cal-weight-stat">
+                        <span class="cal-weight-lbl">ІМТ</span>
+                        <span class="cal-bmi-badge" id="cal-bmi-badge">—</span>
+                    </div>
+                </div>
+                <div class="cal-bmi-bar-wrap">
+                    <div class="cal-bmi-bar">
+                        <span class="cal-bmi-seg under"></span>
+                        <span class="cal-bmi-seg normal"></span>
+                        <span class="cal-bmi-seg over"></span>
+                        <span class="cal-bmi-seg obese"></span>
+                        <div class="cal-bmi-marker" id="cal-bmi-marker" style="left: 30%;"></div>
+                    </div>
+                </div>
+                <div class="cal-chart-box">
+                    <canvas id="cal-weight-chart"></canvas>
+                    <div id="cal-weight-empty" class="cal-empty-state" style="display: none;">Додайте заміри ваги для графіка</div>
+                </div>
+                <div id="cal-weight-history" class="cal-weight-history"></div>
+            </div>
+
+            <!-- Smart Insights Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>💡 Розумні інсайти</h3>
+                </div>
+                <div id="cal-insights-list" class="cal-insights-list"></div>
+            </div>
+        </main>
+
+        <!-- View: Calories Profile & Calculator -->
+        <main class="content calories-tab-view" id="cal-view-profile" style="display: none;">
+            <!-- Calculator Form Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>🧮 Калькулятор норми</h3>
+                </div>
+                <form id="cal-profile-form">
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-prof-sex">Стать</label>
+                            <select id="cal-prof-sex">
+                                <option value="male">Чоловік</option>
+                                <option value="female">Жінка</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-prof-age">Вік (років)</label>
+                            <input type="number" id="cal-prof-age" min="12" max="110" value="25" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-prof-height">Зріст (см)</label>
+                            <input type="number" id="cal-prof-height" min="100" max="240" value="175" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-prof-weight">Вага (кг)</label>
+                            <input type="number" id="cal-prof-weight" min="30" max="300" step="0.1" value="75" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-prof-target-weight">Цільова вага (кг)</label>
+                            <input type="number" id="cal-prof-target-weight" min="30" max="300" step="0.1" value="70" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-prof-formula">Формула</label>
+                            <select id="cal-prof-formula">
+                                <option value="mifflin">Mifflin-St Jeor</option>
+                                <option value="harris">Harris-Benedict</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-prof-activity">Рівень активності</label>
+                        <select id="cal-prof-activity">
+                            <option value="1.2">Мінімальна (сидячий спосіб життя)</option>
+                            <option value="1.375">Легка (1–3 тренування/тиждень)</option>
+                            <option value="1.55" selected>Помірна (3–5 тренувань/тиждень)</option>
+                            <option value="1.725">Висока (6–7 тренувань/тиждень)</option>
+                            <option value="1.9">Екстремальна (фізична робота + спорт)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-prof-goal-type">Мета</label>
+                        <select id="cal-prof-goal-type">
+                            <option value="lose_fast">Швидке схуднення (−20%)</option>
+                            <option value="lose" selected>Комфортне схуднення (−15%)</option>
+                            <option value="maintain">Підтримка ваги (0%)</option>
+                            <option value="gain">Набір маси (+10%)</option>
+                            <option value="gain_fast">Активний набір (+15%)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="primary-btn" id="cal-btn-recalc" style="width: 100%; margin-top: 8px;">Розрахувати норму</button>
+                </form>
+            </div>
+
+            <!-- Calculation Results Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>📐 Результати розрахунку</h3>
+                </div>
+                <div class="cal-plan-preview-grid">
+                    <div class="cal-plan-tile">
+                        <span>Базовий обмін (BMR)</span>
+                        <strong id="cal-calc-bmr">—</strong>
+                    </div>
+                    <div class="cal-plan-tile">
+                        <span>Витрата за день (TDEE)</span>
+                        <strong id="cal-calc-tdee">—</strong>
+                    </div>
+                    <div class="cal-plan-tile accent">
+                        <span>Рекомендована норма</span>
+                        <strong id="cal-calc-target">—</strong>
+                    </div>
+                    <div class="cal-plan-tile">
+                        <span>Індекс маси тіла (ІМТ)</span>
+                        <strong id="cal-calc-bmi">—</strong>
+                    </div>
+                    <div class="cal-plan-tile">
+                        <span>Ідеальна вага</span>
+                        <strong id="cal-calc-ideal-weight">—</strong>
+                    </div>
+                    <div class="cal-plan-tile">
+                        <span>Прогноз досягнення</span>
+                        <strong id="cal-calc-eta">—</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Targets & Macros Card -->
+            <div class="cal-card">
+                <div class="cal-card-header">
+                    <h3>🎯 Денні цілі та БЖВ</h3>
+                </div>
+                <div class="cal-preset-pills">
+                    <button type="button" class="cal-preset-pill active" data-preset="balanced">Збалансований</button>
+                    <button type="button" class="cal-preset-pill" data-preset="cut">Схуднення</button>
+                    <button type="button" class="cal-preset-pill" data-preset="bulk">Набір маси</button>
+                    <button type="button" class="cal-preset-pill" data-preset="lowcarb">Low-Carb</button>
+                    <button type="button" class="cal-preset-pill" data-preset="custom">Свій</button>
+                </div>
+                <div class="cal-form-grid">
+                    <div class="form-group">
+                        <label for="cal-goal-kcal-input">Калорії (ккал)</label>
+                        <input type="number" id="cal-goal-kcal-input" min="800" max="8000" value="2000" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-goal-p-input">Білки (г)</label>
+                        <input type="number" id="cal-goal-p-input" min="20" max="500" value="150" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-goal-f-input">Жири (г)</label>
+                        <input type="number" id="cal-goal-f-input" min="15" max="300" value="67" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-goal-c-input">Вуглеводи (г)</label>
+                        <input type="number" id="cal-goal-c-input" min="20" max="900" value="200" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-goal-fiber-input">Клітковина (г)</label>
+                        <input type="number" id="cal-goal-fiber-input" min="5" max="120" value="30" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-goal-water-input">Вода (мл)</label>
+                        <input type="number" id="cal-goal-water-input" min="500" max="8000" step="100" value="2500" inputmode="numeric">
+                    </div>
+                </div>
+                <div class="settings-list" style="margin-top: 10px;">
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-info">
+                                <div class="settings-item-title">Додавати спалені калорії до денного ліміту</div>
+                                <div class="settings-item-desc">Збільшує норму на калорії з активності</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="cal-toggle-add-burned" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <button type="button" class="primary-btn" id="cal-btn-save-profile" style="width: 100%; margin-top: 12px;">Зберегти цілі</button>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="settings-container">
+                <div class="settings-group">
+                    <div class="settings-label">Вигляд</div>
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon orange">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="5"/>
+                                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Темна тема</div>
+                                    <div class="settings-item-desc">Увімкнути темний режим</div>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cal-theme-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label">Дані калорій</div>
+                    <div class="settings-list">
+                        <button type="button" class="settings-item" id="cal-btn-export-json">
+                            <div class="settings-item-left">
+                                <div class="settings-icon green">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Експорт даних (JSON)</div>
+                                    <div class="settings-item-desc">Зберегти резервну копію щоденника</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="settings-item" id="cal-btn-import-json">
+                            <div class="settings-item-left">
+                                <div class="settings-icon blue">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="17 8 12 3 7 8"/>
+                                        <line x1="12" y1="3" x2="12" y2="15"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Імпорт даних (JSON)</div>
+                                    <div class="settings-item-desc">Відновити щоденник із файлу</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                        <input type="file" id="cal-import-file" accept=".json" style="display: none;">
+                        <button type="button" class="settings-item" id="cal-btn-reset-data">
+                            <div class="settings-item-left">
+                                <div class="settings-icon red" style="background: rgba(255, 82, 82, 0.15); color: var(--danger-color);">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title" style="color: var(--danger-color);">Очистити дані калорій</div>
+                                    <div class="settings-item-desc">Видалити записи щоденника, води та ваги</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
         <!-- FAB Add (Todo) -->
         <button id="fab-add" class="fab" aria-label="Додати">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -794,7 +1337,7 @@
         </button>
 
         <!-- Bottom Navigation (Todo) -->
-        <nav class="bottom-nav">
+        <nav class="bottom-nav" id="todo-bottom-nav">
             <button class="nav-btn active" data-target="view-list">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
@@ -867,6 +1410,47 @@
                     <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
                 </svg>
                 <span>Налаштування</span>
+            </button>
+        </nav>
+
+        <!-- Calories Floating Action Button (+) -->
+        <button id="calories-fab-add" class="fab calories-fab" aria-label="Додати їжу" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 5V19M5 12H19" />
+            </svg>
+        </button>
+
+        <!-- Calories Bottom Navigation -->
+        <nav class="bottom-nav calories-bottom-nav" id="calories-bottom-nav" style="display: none;">
+            <button class="cal-nav-btn active" data-cal-target="cal-view-diary">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <line x1="9" y1="7" x2="16" y2="7"/>
+                    <line x1="9" y1="11" x2="15" y2="11"/>
+                </svg>
+                <span>Щоденник</span>
+            </button>
+            <button class="cal-nav-btn" data-cal-target="cal-view-foods">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/>
+                    <path d="M10 2c1 .5 2 2 2 5"/>
+                </svg>
+                <span>Продукти</span>
+            </button>
+            <button class="cal-nav-btn" data-cal-target="cal-view-stats">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="M7 15l4-4 4 3 5-6"/>
+                </svg>
+                <span>Статистика</span>
+            </button>
+            <button class="cal-nav-btn" data-cal-target="cal-view-profile">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Профіль</span>
             </button>
         </nav>
 
@@ -1362,6 +1946,388 @@
             </form>
         </div>
 
+        <!-- ================= CALORIES SHEETS ================= -->
+        <!-- Calories Sheet 1: Add Food Picker -->
+        <div id="cal-add-food-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2>Додати продукт</h2>
+                <button type="button" id="cal-close-add-food-sheet" class="icon-btn">✖</button>
+            </div>
+            <div class="form-scroll-body">
+                <div class="form-group">
+                    <label for="cal-add-meal-select">Прийом їжі</label>
+                    <select id="cal-add-meal-select">
+                        <option value="breakfast">🌅 Сніданок</option>
+                        <option value="snack1">🍎 Перекус 1</option>
+                        <option value="lunch">🍲 Обід</option>
+                        <option value="snack2">🥨 Полуденок</option>
+                        <option value="dinner">🍽️ Вечеря</option>
+                        <option value="late">🌙 Пізня вечеря</option>
+                    </select>
+                </div>
+                <div class="cal-search-row">
+                    <input type="text" id="cal-sheet-food-search" class="cal-search-input" placeholder="Пошук (укр / PL / штрих-код)..." autocomplete="off">
+                    <button type="button" id="cal-sheet-online-btn" class="cal-online-btn" title="Пошук у базі Open Food Facts">🌐</button>
+                </div>
+                <div class="cal-region-bar cal-sheet-region-bar">
+                    <button type="button" class="cal-sheet-region-pill active" data-sheet-region="all">🌍 Всі</button>
+                    <button type="button" class="cal-sheet-region-pill" data-sheet-region="ua">🇺🇦 Укр</button>
+                    <button type="button" class="cal-sheet-region-pill" data-sheet-region="pl">🇵🇱 Польща</button>
+                </div>
+                <button type="button" id="cal-sheet-btn-new-custom" class="cal-sheet-custom-btn">+ Свій продукт</button>
+                <div id="cal-sheet-food-tabs" class="cal-foods-tabs">
+                    <button type="button" class="cal-sheet-tab active" data-tab="all" data-sheet-tab="all" data-food-tab="all">Усі</button>
+                    <button type="button" class="cal-sheet-tab" data-tab="favorites" data-sheet-tab="favorites" data-food-tab="favorites">⭐</button>
+                    <button type="button" class="cal-sheet-tab" data-tab="recent" data-sheet-tab="recent" data-food-tab="recent">🕒</button>
+                    <button type="button" class="cal-sheet-tab" data-tab="custom" data-sheet-tab="custom" data-food-tab="custom">👤 Мої</button>
+                    <button type="button" class="cal-sheet-tab" data-tab="recipes" data-sheet-tab="recipes" data-food-tab="recipes">🍳 Страви</button>
+                </div>
+                <div id="cal-sheet-food-list" class="cal-foods-list"></div>
+            </div>
+        </div>
+
+        <!-- Calories Sheet 2: Food Detail & Portion -->
+        <div id="cal-food-detail-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2 id="cal-detail-title">Продукт</h2>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button type="button" id="cal-detail-fav-btn" class="icon-btn cal-fav-btn" title="Улюблене" aria-label="Улюблене">☆</button>
+                    <button type="button" id="cal-close-food-detail-sheet" class="icon-btn">✖</button>
+                </div>
+            </div>
+            <div class="form-scroll-body">
+                <input type="hidden" id="cal-detail-entry-id">
+                <input type="hidden" id="cal-detail-food-id">
+                <div class="cal-form-grid">
+                    <div class="form-group">
+                        <label for="cal-detail-meal">Прийом їжі</label>
+                        <select id="cal-detail-meal">
+                            <option value="breakfast">🌅 Сніданок</option>
+                            <option value="snack1">🍎 Перекус 1</option>
+                            <option value="lunch">🍲 Обід</option>
+                            <option value="snack2">🥨 Полуденок</option>
+                            <option value="dinner">🍽️ Вечеря</option>
+                            <option value="late">🌙 Пізня вечеря</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-detail-grams">Вага (г / мл)</label>
+                        <input type="number" id="cal-detail-grams" min="1" max="5000" step="1" value="100" inputmode="decimal">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Швидкі порції</label>
+                    <div id="cal-detail-servings" class="cal-serving-chips"></div>
+                </div>
+                <div class="cal-detail-preview-grid">
+                    <div class="cal-detail-preview-item kcal">
+                        <span>Калорії</span>
+                        <strong id="cal-detail-preview-kcal">0</strong>
+                    </div>
+                    <div class="cal-detail-preview-item protein">
+                        <span>Білки</span>
+                        <strong id="cal-detail-preview-p">0 г</strong>
+                    </div>
+                    <div class="cal-detail-preview-item fat">
+                        <span>Жири</span>
+                        <strong id="cal-detail-preview-f">0 г</strong>
+                    </div>
+                    <div class="cal-detail-preview-item carbs">
+                        <span>Вуглеводи</span>
+                        <strong id="cal-detail-preview-c">0 г</strong>
+                    </div>
+                    <div class="cal-detail-preview-item fiber">
+                        <span>Клітковина</span>
+                        <strong id="cal-detail-preview-fiber">0 г</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="sheet-footer">
+                <button type="button" id="cal-detail-delete-btn" class="btn btn-danger" style="display: none;">Видалити</button>
+                <button type="button" id="cal-detail-save-btn" class="btn btn-primary">Додати в щоденник</button>
+            </div>
+        </div>
+
+        <!-- Calories Sheet 3: Quick Calories -->
+        <div id="cal-quick-kcal-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2>⚡ Швидкі калорії</h2>
+                <button type="button" id="cal-close-quick-kcal-sheet" class="icon-btn">✖</button>
+            </div>
+            <form id="cal-quick-kcal-form">
+                <div class="form-scroll-body">
+                    <div class="form-group">
+                        <label for="cal-quick-meal">Прийом їжі</label>
+                        <select id="cal-quick-meal">
+                            <option value="breakfast">🌅 Сніданок</option>
+                            <option value="snack1">🍎 Перекус 1</option>
+                            <option value="lunch">🍲 Обід</option>
+                            <option value="snack2">🥨 Полуденок</option>
+                            <option value="dinner">🍽️ Вечеря</option>
+                            <option value="late">🌙 Пізня вечеря</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-quick-name">Назва (необов'язково)</label>
+                        <input type="text" id="cal-quick-name" placeholder="Наприклад, Обід у кафе" maxlength="80" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-quick-kcal">Калорії (ккал)</label>
+                        <input type="number" id="cal-quick-kcal" min="1" max="10000" step="1" placeholder="350" required inputmode="numeric">
+                    </div>
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-quick-p">Білки (г)</label>
+                            <input type="number" id="cal-quick-p" min="0" max="500" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-quick-f">Жири (г)</label>
+                            <input type="number" id="cal-quick-f" min="0" max="500" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-quick-c">Вуглеводи (г)</label>
+                            <input type="number" id="cal-quick-c" min="0" max="1000" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                    </div>
+                </div>
+                <div class="sheet-footer">
+                    <button type="submit" class="btn btn-primary">Додати запис</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Calories Sheet 4: Custom Food CRUD -->
+        <div id="cal-custom-food-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2 id="cal-custom-food-title">Новий продукт</h2>
+                <button type="button" id="cal-close-custom-food-sheet" class="icon-btn">✖</button>
+            </div>
+            <form id="cal-custom-food-form">
+                <div class="form-scroll-body">
+                    <input type="hidden" id="cal-cf-id">
+                    <div class="form-row" style="gap: 10px;">
+                        <div class="form-group" style="flex: 0 0 74px;">
+                            <label for="cal-cf-emoji">Емодзі</label>
+                            <input type="text" id="cal-cf-emoji" placeholder="🍽️" maxlength="4" style="text-align: center; font-size: 20px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="cal-cf-name">Назва продукту</label>
+                            <input type="text" id="cal-cf-name" required placeholder="Наприклад, Гранола домашня" maxlength="80" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-cf-category">Категорія</label>
+                        <select id="cal-cf-category">
+                            <option value="grains">🌾 Крупи та каші</option>
+                            <option value="meat">🍗 М'ясо та птиця</option>
+                            <option value="fish">🐟 Риба та морепродукти</option>
+                            <option value="dairy">🥛 Молочне та яйця</option>
+                            <option value="vegetables">🥦 Овочі та зелень</option>
+                            <option value="fruits">🍎 Фрукти та ягоди</option>
+                            <option value="bread">🍞 Хліб та випічка</option>
+                            <option value="nuts">🥜 Горіхи, насіння та олії</option>
+                            <option value="dishes" selected>🍲 Готові страви</option>
+                            <option value="sweets">🍫 Солодощі та снеки</option>
+                            <option value="drinks">☕ Напої</option>
+                            <option value="fastfood">🍔 Фастфуд та інше</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-cf-brand">Бренд / магазин (необов'язково)</label>
+                        <input type="text" id="cal-cf-brand" placeholder="Biedronka, Lidl, Piątnica..." maxlength="60" autocomplete="off">
+                    </div>
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-cf-barcode">Штрих-код</label>
+                            <input type="text" id="cal-cf-barcode" placeholder="590..." maxlength="24" autocomplete="off" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-region">Регіон</label>
+                            <select id="cal-cf-region">
+                                <option value="ua">🇺🇦 Україна</option>
+                                <option value="pl">🇵🇱 Польща</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-cf-kcal">Ккал на 100 г</label>
+                            <input type="number" id="cal-cf-kcal" min="0" max="950" step="0.1" required placeholder="250" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-p">Білки (г / 100 г)</label>
+                            <input type="number" id="cal-cf-p" min="0" max="100" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-f">Жири (г / 100 г)</label>
+                            <input type="number" id="cal-cf-f" min="0" max="100" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-c">Вуглеводи (г / 100 г)</label>
+                            <input type="number" id="cal-cf-c" min="0" max="100" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-fiber">Клітковина (г)</label>
+                            <input type="number" id="cal-cf-fiber" min="0" max="100" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-sugar">Цукор (г)</label>
+                            <input type="number" id="cal-cf-sugar" min="0" max="100" step="0.1" placeholder="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-serving-label">Назва порції</label>
+                            <input type="text" id="cal-cf-serving-label" placeholder="1 порція" maxlength="30" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-cf-serving-grams">Вага порції (г)</label>
+                            <input type="number" id="cal-cf-serving-grams" min="1" max="2000" step="1" placeholder="100" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div class="cal-cf-checkbox-row">
+                        <label class="cal-cf-checkbox-label">
+                            <input type="checkbox" id="cal-cf-add-to-diary">
+                            <span>Одразу додати в обраний прийом їжі після збереження</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="sheet-footer">
+                    <button type="button" id="cal-cf-delete-btn" class="btn btn-danger" style="display: none;">Видалити</button>
+                    <button type="submit" class="btn btn-primary">Зберегти продукт</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Calories Sheet 5: Recipe / Meal Builder -->
+        <div id="cal-recipe-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2 id="cal-recipe-sheet-title">Нова страва</h2>
+                <button type="button" id="cal-close-recipe-sheet" class="icon-btn">✖</button>
+            </div>
+            <form id="cal-recipe-form">
+                <div class="form-scroll-body">
+                    <input type="hidden" id="cal-rec-id">
+                    <div class="form-row" style="gap: 10px;">
+                        <div class="form-group" style="flex: 0 0 74px;">
+                            <label for="cal-rec-emoji">Емодзі</label>
+                            <input type="text" id="cal-rec-emoji" placeholder="🍳" maxlength="4" style="text-align: center; font-size: 20px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="cal-rec-name">Назва страви</label>
+                            <input type="text" id="cal-rec-name" required placeholder="Наприклад, Сирники домашні" maxlength="80" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-rec-ing-search">Додати інгредієнт</label>
+                        <input type="text" id="cal-rec-ing-search" placeholder="Пошук продукту для додавання..." autocomplete="off">
+                        <div id="cal-rec-ing-results" class="cal-ing-results"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Склад страви</label>
+                        <div id="cal-rec-ing-list" class="cal-ing-list"></div>
+                    </div>
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-rec-final-weight">Вага готової страви (г, опц.)</label>
+                            <input type="number" id="cal-rec-final-weight" min="1" max="20000" step="1" placeholder="Авто (сума)" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-rec-servings">Кількість порцій</label>
+                            <input type="number" id="cal-rec-servings" min="1" max="50" step="1" value="1" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div id="cal-rec-summary" class="cal-rec-summary"></div>
+                </div>
+                <div class="sheet-footer">
+                    <button type="button" id="cal-rec-delete-btn" class="btn btn-danger" style="display: none;">Видалити</button>
+                    <button type="submit" class="btn btn-primary">Зберегти страву</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Calories Sheet 6: Activity Tracker -->
+        <div id="cal-activity-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2>🏃 Додати активність</h2>
+                <button type="button" id="cal-close-activity-sheet" class="icon-btn">✖</button>
+            </div>
+            <form id="cal-act-form">
+                <div class="form-scroll-body">
+                    <div class="form-group">
+                        <input type="text" id="cal-act-search" class="cal-search-input" placeholder="Пошук вправи або спорту..." autocomplete="off">
+                    </div>
+                    <div id="cal-act-list" class="cal-act-picker-list"></div>
+                    <div class="form-row" style="gap: 10px; margin-top: 10px;">
+                        <div class="form-group" style="flex: 0 0 68px;">
+                            <label for="cal-act-emoji">Іконка</label>
+                            <input type="text" id="cal-act-emoji" value="🏃" maxlength="4" style="text-align: center; font-size: 20px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="cal-act-selected-name">Назва активності</label>
+                            <input type="text" id="cal-act-selected-name" required placeholder="Оберіть або введіть вправу" maxlength="60" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-act-met">MET</label>
+                            <input type="number" id="cal-act-met" step="0.1" min="1" max="25" value="5.0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-act-minutes">Тривалість (хв)</label>
+                            <input type="number" id="cal-act-minutes" min="1" max="1440" value="30" required inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-act-kcal-input">Спалено (ккал)</label>
+                            <input type="number" id="cal-act-kcal-input" min="1" max="10000" step="1" required placeholder="150" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+                <div class="sheet-footer">
+                    <button type="submit" class="btn btn-primary">Додати активність</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Calories Sheet 7: Weight & Measurements Log -->
+        <div id="cal-weight-sheet" class="bottom-sheet">
+            <div class="sheet-header">
+                <h2>⚖️ Новий замір ваги</h2>
+                <button type="button" id="cal-close-weight-sheet" class="icon-btn">✖</button>
+            </div>
+            <form id="cal-weight-form">
+                <div class="form-scroll-body">
+                    <div class="cal-form-grid">
+                        <div class="form-group">
+                            <label for="cal-wt-date">Дата</label>
+                            <input type="date" id="cal-wt-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-wt-weight">Вага (кг)</label>
+                            <input type="number" id="cal-wt-weight" min="20" max="350" step="0.1" required placeholder="72.5" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-wt-waist">Талія (см, опц.)</label>
+                            <input type="number" id="cal-wt-waist" min="30" max="250" step="0.5" placeholder="—" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-wt-chest">Груди (см, опц.)</label>
+                            <input type="number" id="cal-wt-chest" min="40" max="250" step="0.5" placeholder="—" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="cal-wt-hips">Стегна (см, опц.)</label>
+                            <input type="number" id="cal-wt-hips" min="40" max="250" step="0.5" placeholder="—" inputmode="decimal">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cal-wt-note">Нотатка (необов'язково)</label>
+                        <input type="text" id="cal-wt-note" placeholder="Вранці натщесерце..." maxlength="120" autocomplete="off">
+                    </div>
+                </div>
+                <div class="sheet-footer">
+                    <button type="submit" class="btn btn-primary">Зберегти замір</button>
+                </div>
+            </form>
+        </div>
+
         <!-- Custom Confirm Dialog -->
         <div id="custom-confirm" class="custom-confirm">
             <div class="confirm-title" id="confirm-title">Видалити?</div>
@@ -1466,6 +2432,7 @@
                     <div class="shortcut-row"><span>Пошук</span><span class="shortcut-key">/</span></div>
                     <div class="shortcut-row"><span>Вкладки</span><span class="shortcut-key">1–4</span></div>
                     <div class="shortcut-row"><span>Завдання ↔ Фінанси</span><span class="shortcut-key">F</span></div>
+                    <div class="shortcut-row"><span>Завдання ↔ Калорії</span><span class="shortcut-key">C</span></div>
                     <div class="shortcut-row"><span>Відкрити віджет</span><span class="shortcut-key">W</span></div>
                     <div class="shortcut-row"><span>Закрити вікно</span><span class="shortcut-key">Esc</span></div>
                 </div>
@@ -1479,6 +2446,8 @@
     <script src="src/sync.js?v=2"></script>
     <script src="src/script.js?v=22"></script>
     <script src="src/finance.js?v=4"></script>
+    <script src="src/calories-data.js?v=1"></script>
+    <script src="src/calories.js?v=1"></script>
     <script src="src/desktop.js?v=3"></script>
 </body>
 

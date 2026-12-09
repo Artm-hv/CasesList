@@ -203,7 +203,7 @@ const FinanceApp = (() => {
         UI.iconBack = document.getElementById('icon-back-todo');
         UI.bottomNav = document.getElementById('finance-bottom-nav');
         UI.fabAdd = document.getElementById('finance-fab-add');
-        UI.todoBottomNav = document.querySelector('.bottom-nav:not(.finance-bottom-nav)');
+        UI.todoBottomNav = document.getElementById('todo-bottom-nav') || document.querySelector('.bottom-nav:not(.finance-bottom-nav):not(.calories-bottom-nav)');
         UI.todoFab = document.getElementById('fab-add');
         UI.mainTitle = document.getElementById('main-title');
         UI.dateDisplay = document.getElementById('date-display');
@@ -469,17 +469,18 @@ const FinanceApp = (() => {
         }
         if (UI.finThemeToggle) {
             UI.finThemeToggle.addEventListener('change', () => {
-                if (UI.finThemeToggle.checked) {
+                const isDark = UI.finThemeToggle.checked;
+                if (isDark) {
                     document.body.classList.remove('light-theme');
                     localStorage.setItem('theme', 'dark');
-                    const mainToggle = document.getElementById('theme-toggle');
-                    if (mainToggle) mainToggle.checked = true;
                 } else {
                     document.body.classList.add('light-theme');
                     localStorage.setItem('theme', 'light');
-                    const mainToggle = document.getElementById('theme-toggle');
-                    if (mainToggle) mainToggle.checked = false;
                 }
+                const mainToggle = document.getElementById('theme-toggle');
+                if (mainToggle) mainToggle.checked = isDark;
+                const calToggle = document.getElementById('cal-theme-toggle');
+                if (calToggle) calToggle.checked = isDark;
                 if (window.SyncApp) window.SyncApp.schedulePush(800);
             });
         }
@@ -570,16 +571,20 @@ const FinanceApp = (() => {
 
     // ================= VIEW TOGGLING =================
     const openFinance = async () => {
+        if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+            window.CaloriesApp.close({ restoreTodo: false });
+        }
+
         state.active = true;
         Utils.vibrate(30);
 
-        // Record previous todo view
+        // Record previous todo view (only when coming from an active Todo tab)
         const activeTodoView = document.querySelector('.tab-view.active:not(.finance-tab-view)');
         if (activeTodoView) {
             state.previousTodoTab = activeTodoView.id;
-        }
-        if (UI.mainTitle) {
-            state.previousTodoTitle = UI.mainTitle.textContent;
+            if (UI.mainTitle) {
+                state.previousTodoTitle = UI.mainTitle.textContent;
+            }
         }
 
         // Hide todo views
@@ -610,7 +615,8 @@ const FinanceApp = (() => {
         renderActiveFinTab();
     };
 
-    const closeFinance = () => {
+    const closeFinance = (options = {}) => {
+        const { restoreTodo = true } = options || {};
         state.active = false;
         Utils.vibrate(20);
 
@@ -631,6 +637,9 @@ const FinanceApp = (() => {
         if (UI.iconPie) UI.iconPie.style.display = 'block';
         if (UI.iconBack) UI.iconBack.style.display = 'none';
         if (UI.btnToggle) UI.btnToggle.setAttribute('title', 'Трекер витрат');
+
+        if (!restoreTodo) return;
+
         if (UI.streakBadge) UI.streakBadge.style.display = 'flex';
 
         // Show todo bottom nav
@@ -2361,7 +2370,7 @@ const FinanceApp = (() => {
     return {
         init,
         open: openFinance,
-        close: closeFinance,
+        close: (opts) => closeFinance(opts),
         toggle: () => (state.active ? closeFinance() : openFinance()),
         render: renderActiveFinTab,
         isActive: () => state.active,

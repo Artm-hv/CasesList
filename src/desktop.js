@@ -17,43 +17,66 @@ const DesktopApp = (() => {
         return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
     };
 
+    const getActiveMode = () => {
+        if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+            return 'calories';
+        }
+        if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
+            return 'finance';
+        }
+        return 'todo';
+    };
+
     const syncModeUI = () => {
         const shell = document.getElementById('desktop-shell');
-        const isFinance = window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive();
+        const mode = getActiveMode();
+        const isFinance = mode === 'finance';
+        const isCalories = mode === 'calories';
+        const isTodo = mode === 'todo';
 
-        if (shell) shell.classList.toggle('finance-mode-active', Boolean(isFinance));
+        if (shell) {
+            shell.classList.toggle('finance-mode-active', isFinance);
+            shell.classList.toggle('calories-mode-active', isCalories);
+        }
 
         const btnModeTodo = document.getElementById('desktop-mode-todo');
         const btnModeFin = document.getElementById('desktop-mode-finance');
-        if (btnModeTodo) btnModeTodo.classList.toggle('active', !isFinance);
-        if (btnModeFin) btnModeFin.classList.toggle('active', Boolean(isFinance));
+        const btnModeCal = document.getElementById('desktop-mode-calories');
+        if (btnModeTodo) btnModeTodo.classList.toggle('active', isTodo);
+        if (btnModeFin) btnModeFin.classList.toggle('active', isFinance);
+        if (btnModeCal) btnModeCal.classList.toggle('active', isCalories);
 
         const navTodo = document.getElementById('desktop-nav-todo');
         const navFin = document.getElementById('desktop-nav-finance');
+        const navCal = document.getElementById('desktop-nav-calories');
         const catSection = document.getElementById('desktop-cat-section');
-        if (navTodo) navTodo.style.display = isFinance ? 'none' : 'flex';
+        if (navTodo) navTodo.style.display = isTodo ? 'flex' : 'none';
         if (navFin) navFin.style.display = isFinance ? 'flex' : 'none';
-        if (catSection) catSection.style.display = isFinance ? 'none' : 'flex';
+        if (navCal) navCal.style.display = isCalories ? 'flex' : 'none';
+        if (catSection) catSection.style.display = isTodo ? 'flex' : 'none';
 
         const ctaBtn = document.getElementById('desktop-btn-add');
         if (ctaBtn) {
-            const activeTodoBtn = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn.active');
-            const isHabits = !isFinance && activeTodoBtn && activeTodoBtn.dataset.target === 'view-habits';
-            ctaBtn.innerHTML = isFinance
-                ? '<span>+</span> Нова операція'
-                : (isHabits ? '<span>+</span> Нова звичка' : '<span>+</span> Нове завдання');
+            if (isCalories) {
+                ctaBtn.innerHTML = '<span>+</span> Додати їжу';
+            } else if (isFinance) {
+                ctaBtn.innerHTML = '<span>+</span> Нова операція';
+            } else {
+                const activeTodoBtn = document.querySelector('#todo-bottom-nav .nav-btn.active');
+                const isHabits = activeTodoBtn && activeTodoBtn.dataset.target === 'view-habits';
+                ctaBtn.innerHTML = isHabits ? '<span>+</span> Нова звичка' : '<span>+</span> Нове завдання';
+            }
         }
     };
 
     const syncNavHighlight = () => {
         // Mirror active state from mobile bottom nav buttons
-        const activeTodoBtn = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn.active');
+        const activeTodoBtn = document.querySelector('#todo-bottom-nav .nav-btn.active');
         if (activeTodoBtn) {
             const target = activeTodoBtn.dataset.target;
             document.querySelectorAll('#desktop-nav-todo .desktop-nav-item').forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.desktopTarget === target);
             });
-            syncModeUI();
         }
 
         const activeFinBtn = document.querySelector('#finance-bottom-nav .fin-nav-btn.active');
@@ -63,6 +86,16 @@ const DesktopApp = (() => {
                 btn.classList.toggle('active', btn.dataset.desktopFinTarget === target);
             });
         }
+
+        const activeCalBtn = document.querySelector('#calories-bottom-nav .cal-nav-btn.active');
+        if (activeCalBtn) {
+            const target = activeCalBtn.dataset.calTarget;
+            document.querySelectorAll('#desktop-nav-calories .desktop-nav-item').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.desktopCalTarget === target);
+            });
+        }
+
+        syncModeUI();
     };
 
     const refreshSidebarCategories = async () => {
@@ -111,11 +144,14 @@ const DesktopApp = (() => {
 
     const selectCategory = (catId) => {
         // Ensure we are in Todo List view
-        if (window.FinanceApp && window.FinanceApp.isActive()) {
+        if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
             window.FinanceApp.close();
-            syncModeUI();
         }
-        const listNav = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn[data-target="view-list"]');
+        if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+            window.CaloriesApp.close();
+        }
+        syncModeUI();
+        const listNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-list"]');
         if (listNav) listNav.click();
 
         const tabBtn = document.querySelector(`#category-tabs .tab[data-cat="${catId}"]`);
@@ -209,7 +245,7 @@ const DesktopApp = (() => {
         grid.innerHTML = html;
         grid.querySelectorAll('.mini-cal-day').forEach((cell) => {
             cell.addEventListener('click', () => {
-                const calNav = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn[data-target="view-calendar"]');
+                const calNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-calendar"]');
                 if (calNav) calNav.click();
                 syncNavHighlight();
             });
@@ -266,10 +302,14 @@ const DesktopApp = (() => {
         // Mode switcher
         const btnTodo = document.getElementById('desktop-mode-todo');
         const btnFin = document.getElementById('desktop-mode-finance');
+        const btnCal = document.getElementById('desktop-mode-calories');
         if (btnTodo) {
             btnTodo.addEventListener('click', () => {
-                if (window.FinanceApp && window.FinanceApp.isActive()) {
+                if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
                     window.FinanceApp.close();
+                }
+                if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+                    window.CaloriesApp.close();
                 }
                 syncModeUI();
                 syncNavHighlight();
@@ -284,11 +324,27 @@ const DesktopApp = (() => {
                 syncNavHighlight();
             });
         }
+        if (btnCal) {
+            btnCal.addEventListener('click', () => {
+                if (window.CaloriesApp && !window.CaloriesApp.isActive()) {
+                    window.CaloriesApp.open();
+                }
+                syncModeUI();
+                syncNavHighlight();
+            });
+        }
 
-        // Mirror header finance toggle clicks
+        // Mirror header finance & calories toggle clicks
         const headerFinBtn = document.getElementById('btn-finance-toggle');
         if (headerFinBtn) {
             headerFinBtn.addEventListener('click', () => setTimeout(() => {
+                syncModeUI();
+                syncNavHighlight();
+            }, 30));
+        }
+        const headerCalBtn = document.getElementById('btn-calories-toggle');
+        if (headerCalBtn) {
+            headerCalBtn.addEventListener('click', () => setTimeout(() => {
                 syncModeUI();
                 syncNavHighlight();
             }, 30));
@@ -298,7 +354,7 @@ const DesktopApp = (() => {
         document.querySelectorAll('#desktop-nav-todo .desktop-nav-item').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const target = btn.dataset.desktopTarget;
-                const mobileBtn = document.querySelector(`.bottom-nav:not(.finance-bottom-nav) .nav-btn[data-target="${target}"]`);
+                const mobileBtn = document.querySelector(`#todo-bottom-nav .nav-btn[data-target="${target}"]`);
                 if (mobileBtn) mobileBtn.click();
                 syncNavHighlight();
             });
@@ -314,12 +370,25 @@ const DesktopApp = (() => {
             });
         });
 
-        // Primary CTA (+ Нове завдання / + Нова операція)
+        // Calories sidebar navigation
+        document.querySelectorAll('#desktop-nav-calories .desktop-nav-item').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.desktopCalTarget;
+                const mobileBtn = document.querySelector(`#calories-bottom-nav .cal-nav-btn[data-cal-target="${target}"]`);
+                if (mobileBtn) mobileBtn.click();
+                syncNavHighlight();
+            });
+        });
+
+        // Primary CTA (+ Нове завдання / + Нова операція / + Додати їжу)
         const ctaBtn = document.getElementById('desktop-btn-add');
         if (ctaBtn) {
             ctaBtn.addEventListener('click', () => {
-                const isFinance = window.FinanceApp && window.FinanceApp.isActive();
-                const fab = document.getElementById(isFinance ? 'finance-fab-add' : 'fab-add');
+                const mode = getActiveMode();
+                const fabId = mode === 'calories'
+                    ? 'calories-fab-add'
+                    : (mode === 'finance' ? 'finance-fab-add' : 'fab-add');
+                const fab = document.getElementById(fabId);
                 if (fab) fab.click();
             });
         }
@@ -338,8 +407,13 @@ const DesktopApp = (() => {
                 if (window.SyncApp && !window.SyncApp.isLoggedIn()) {
                     window.SyncApp.openAuthSheet('login');
                 } else {
-                    const settingsNav = document.querySelector('.bottom-nav:not(.finance-bottom-nav) .nav-btn[data-target="view-settings"]');
-                    if (window.FinanceApp && window.FinanceApp.isActive()) window.FinanceApp.close();
+                    const settingsNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-settings"]');
+                    if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
+                        window.FinanceApp.close();
+                    }
+                    if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+                        window.CaloriesApp.close();
+                    }
                     if (settingsNav) settingsNav.click();
                     syncModeUI();
                     syncNavHighlight();
@@ -399,19 +473,40 @@ const DesktopApp = (() => {
             if (isInputFocused() || e.ctrlKey || e.metaKey || e.altKey) return;
 
             const key = e.key.toLowerCase();
+            const mode = getActiveMode();
             if (key === 'n') {
                 e.preventDefault();
-                const isFinance = window.FinanceApp && window.FinanceApp.isActive();
-                const fab = document.getElementById(isFinance ? 'finance-fab-add' : 'fab-add');
+                const fabId = mode === 'calories'
+                    ? 'calories-fab-add'
+                    : (mode === 'finance' ? 'finance-fab-add' : 'fab-add');
+                const fab = document.getElementById(fabId);
                 if (fab) fab.click();
             } else if (key === '/') {
                 e.preventDefault();
-                const search = document.getElementById('search-input');
-                if (search) search.focus();
+                if (mode === 'calories') {
+                    const foodsView = document.getElementById('cal-view-foods');
+                    if (foodsView && (foodsView.classList.contains('active') || foodsView.style.display !== 'none')) {
+                        const calSearch = document.getElementById('cal-foods-search');
+                        if (calSearch) calSearch.focus();
+                    }
+                } else if (mode === 'finance') {
+                    const finSearch = document.getElementById('fin-search-input');
+                    if (finSearch) finSearch.focus();
+                } else {
+                    const search = document.getElementById('search-input');
+                    if (search) search.focus();
+                }
             } else if (key === 'f') {
                 e.preventDefault();
                 if (window.FinanceApp) {
                     window.FinanceApp.toggle();
+                    syncModeUI();
+                    syncNavHighlight();
+                }
+            } else if (key === 'c') {
+                e.preventDefault();
+                if (window.CaloriesApp) {
+                    window.CaloriesApp.toggle();
                     syncModeUI();
                     syncNavHighlight();
                 }
@@ -420,11 +515,12 @@ const DesktopApp = (() => {
                 openMiniWidget();
             } else if (['1', '2', '3', '4'].includes(key)) {
                 e.preventDefault();
-                const isFinance = window.FinanceApp && window.FinanceApp.isActive();
                 const idx = Number(key) - 1;
-                const btns = isFinance
-                    ? document.querySelectorAll('#finance-bottom-nav .fin-nav-btn')
-                    : document.querySelectorAll('.bottom-nav:not(.finance-bottom-nav) .nav-btn');
+                const btns = mode === 'calories'
+                    ? document.querySelectorAll('#calories-bottom-nav .cal-nav-btn')
+                    : (mode === 'finance'
+                        ? document.querySelectorAll('#finance-bottom-nav .fin-nav-btn')
+                        : document.querySelectorAll('#todo-bottom-nav .nav-btn'));
                 if (btns[idx]) {
                     btns[idx].click();
                     syncNavHighlight();

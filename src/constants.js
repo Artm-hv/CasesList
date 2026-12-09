@@ -1,6 +1,6 @@
 const CONFIG = {
     DB_NAME: 'todo_app',
-    DB_VERSION: 7,
+    DB_VERSION: 8,
     CATEGORIES: {
         ALL: 'all',
         WORK: 'work',

@@ -119,14 +119,17 @@ const SyncApp = (() => {
         const savedTheme = localStorage.getItem('theme') || 'dark';
         const themeToggle = document.getElementById('theme-toggle');
         const finThemeToggle = document.getElementById('fin-theme-toggle');
+        const calThemeToggle = document.getElementById('cal-theme-toggle');
         if (savedTheme === 'light') {
             document.body.classList.add('light-theme');
             if (themeToggle) themeToggle.checked = false;
             if (finThemeToggle) finThemeToggle.checked = false;
+            if (calThemeToggle) calThemeToggle.checked = false;
         } else {
             document.body.classList.remove('light-theme');
             if (themeToggle) themeToggle.checked = true;
             if (finThemeToggle) finThemeToggle.checked = true;
+            if (calThemeToggle) calThemeToggle.checked = true;
         }
     };
 
@@ -435,7 +438,7 @@ Script.complete();`;
                 accDesc.textContent = statusMap[state.status] || statusMap.idle;
             } else {
                 accTitle.textContent = 'Увійти або зареєструватись';
-                accDesc.textContent = 'Синхронізація завдань, звичок і фінансів між ПК та iPhone';
+                accDesc.textContent = 'Синхронізація завдань, звичок, фінансів і калорій між ПК та iPhone';
             }
         }
 

@@ -1,0 +1,3316 @@
+/* ==========================================================================
+   Calories Tracker Styles (Модуль «Калорії» / Таблиця калорійності)
+   Dark-Mode-First Glassmorphic UI + Light Theme + Desktop Responsive
+   Strictly scoped to .cal-*, #cal-*, #calories-*, .calories-*, #btn-calories-toggle
+   ========================================================================== */
+
+:root {
+    --cal-accent: #69f0ae;
+    --cal-accent-strong: #00e676;
+    --cal-accent-soft: rgba(105, 240, 174, 0.14);
+    --cal-accent-border: rgba(105, 240, 174, 0.32);
+    --cal-accent-glow: rgba(105, 240, 174, 0.36);
+    --cal-purple-soft: rgba(179, 136, 255, 0.14);
+    --cal-purple-border: rgba(179, 136, 255, 0.32);
+    --cal-over: #ff5252;
+    --cal-over-alt: #ff7043;
+    --cal-over-soft: rgba(255, 82, 82, 0.14);
+    --cal-over-border: rgba(255, 82, 82, 0.35);
+    --cal-protein: #42a5f5;
+    --cal-protein-soft: rgba(66, 165, 245, 0.15);
+    --cal-fat: #ffb74d;
+    --cal-fat-soft: rgba(255, 183, 77, 0.15);
+    --cal-carbs: #b388ff;
+    --cal-carbs-soft: rgba(179, 136, 255, 0.15);
+    --cal-fiber: #69f0ae;
+    --cal-fiber-soft: rgba(105, 240, 174, 0.15);
+    --cal-water: #29b6f6;
+    --cal-water-soft: rgba(41, 182, 246, 0.16);
+    --cal-water-border: rgba(41, 182, 246, 0.38);
+    --cal-activity: #ff7043;
+    --cal-activity-soft: rgba(255, 112, 67, 0.16);
+    --cal-activity-border: rgba(255, 112, 67, 0.38);
+    --cal-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    --cal-glass-bg: rgba(255, 255, 255, 0.03);
+    --cal-btn-gradient: linear-gradient(135deg, #00c853, #00bfa5);
+}
+
+body.light-theme {
+    --cal-accent: #00a859;
+    --cal-accent-strong: #008f4c;
+    --cal-accent-soft: rgba(0, 168, 89, 0.11);
+    --cal-accent-border: rgba(0, 168, 89, 0.28);
+    --cal-accent-glow: rgba(0, 168, 89, 0.22);
+    --cal-purple-soft: rgba(124, 77, 255, 0.1);
+    --cal-purple-border: rgba(124, 77, 255, 0.28);
+    --cal-over: #e53935;
+    --cal-over-alt: #f4511e;
+    --cal-over-soft: rgba(229, 57, 53, 0.1);
+    --cal-over-border: rgba(229, 57, 53, 0.3);
+    --cal-protein: #1e88e5;
+    --cal-protein-soft: rgba(30, 136, 229, 0.12);
+    --cal-fat: #ef6c00;
+    --cal-fat-soft: rgba(239, 108, 0, 0.12);
+    --cal-carbs: #7c4dff;
+    --cal-carbs-soft: rgba(124, 77, 255, 0.12);
+    --cal-fiber: #00a859;
+    --cal-fiber-soft: rgba(0, 168, 89, 0.12);
+    --cal-water: #0288d1;
+    --cal-water-soft: rgba(2, 136, 209, 0.12);
+    --cal-water-border: rgba(2, 136, 209, 0.32);
+    --cal-activity: #f4511e;
+    --cal-activity-soft: rgba(244, 81, 30, 0.12);
+    --cal-activity-border: rgba(244, 81, 30, 0.32);
+    --cal-card-shadow: 0 4px 18px rgba(15, 23, 42, 0.07);
+    --cal-glass-bg: rgba(15, 23, 42, 0.025);
+    --cal-btn-gradient: linear-gradient(135deg, #00b85c, #00a884);
+}
+
+/* ==========================================================================
+   1. HEADER TOGGLE, BOTTOM NAV & FAB
+   ========================================================================== */
+
+#btn-calories-toggle {
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+#btn-calories-toggle:hover {
+    border-color: var(--cal-accent-border);
+    box-shadow: 0 0 12px var(--cal-accent-soft);
+}
+
+#btn-calories-toggle svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+#calories-bottom-nav,
+.calories-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg-color);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 50;
+    padding-top: 8px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    backdrop-filter: blur(12px);
+}
+
+.cal-nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 8px 10px;
+    transition: color 0.2s, transform 0.2s;
+    flex: 1;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-nav-btn svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.cal-nav-btn.active {
+    color: var(--cal-accent);
+    font-weight: 600;
+}
+
+.cal-nav-btn.active svg {
+    filter: drop-shadow(0 0 6px var(--cal-accent-glow));
+    transform: translateY(-2px);
+}
+
+#calories-fab-add,
+.calories-fab {
+    position: fixed;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    right: max(20px, calc(50% - 240px + 20px));
+    width: 58px;
+    height: 58px;
+    border-radius: 20px;
+    background: var(--cal-btn-gradient);
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px var(--cal-accent-glow);
+    cursor: pointer;
+    z-index: 40;
+    transition: transform 0.2s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#calories-fab-add:active,
+.calories-fab:active {
+    transform: scale(0.92);
+}
+
+#calories-fab-add svg,
+.calories-fab svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* ==========================================================================
+   2. VIEW CONTAINER & SHARED CARDS / CONTROLS
+   ========================================================================== */
+
+.calories-tab-view {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: calc(125px + env(safe-area-inset-bottom, 0px)) !important;
+    animation: calTabFadeIn 0.24s ease-out;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    overflow-y: auto !important;
+    flex: 1 1 auto;
+}
+
+.calories-tab-view.active {
+    display: flex !important;
+}
+
+.calories-tab-view > * {
+    flex-shrink: 0 !important;
+}
+
+@keyframes calTabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cal-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--cal-card-shadow);
+    box-sizing: border-box;
+    width: 100%;
+    position: relative;
+}
+
+.cal-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.cal-card-header h3,
+.cal-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.cal-card-sub,
+.cal-card-meta {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+    background: var(--cal-glass-bg);
+    border: 1px dashed var(--border-color);
+    border-radius: 14px;
+}
+
+.cal-btn-sm,
+.cal-btn-secondary {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-btn-sm:hover,
+.cal-btn-secondary:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--cal-accent);
+}
+
+.cal-btn-sm:active,
+.cal-btn-secondary:active {
+    transform: scale(0.96);
+}
+
+.cal-btn-accent {
+    background: var(--cal-btn-gradient);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px var(--cal-accent-glow);
+    transition: transform 0.16s, box-shadow 0.2s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-btn-accent:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   3. DIARY VIEW (#cal-view-diary)
+   ========================================================================== */
+
+/* Date Bar & Quick Actions */
+.cal-date-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cal-date-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.cal-date-nav-btn,
+#cal-date-prev,
+#cal-date-next {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background 0.18s, border-color 0.18s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-date-nav-btn:hover,
+#cal-date-prev:hover,
+#cal-date-next:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--cal-accent);
+}
+
+.cal-date-nav-btn:active,
+#cal-date-prev:active,
+#cal-date-next:active {
+    transform: scale(0.93);
+    background: var(--surface-light);
+}
+
+.cal-date-pill {
+    position: relative;
+    flex: 1;
+    min-width: 140px;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.18s, background 0.18s;
+}
+
+.cal-date-pill:hover {
+    border-color: var(--cal-accent-border);
+}
+
+#cal-date-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+#cal-date-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cal-quick-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+}
+
+.cal-quick-btn,
+#cal-btn-today,
+#cal-btn-copy-day,
+#cal-btn-quick-kcal {
+    flex: 1;
+    min-width: max-content;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cal-btn-today:hover,
+#cal-btn-copy-day:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--cal-accent);
+}
+
+#cal-btn-quick-kcal {
+    background: var(--cal-purple-soft);
+    border-color: var(--cal-purple-border);
+    color: var(--primary-color);
+}
+
+#cal-btn-quick-kcal:hover {
+    background: rgba(179, 136, 255, 0.22);
+}
+
+#cal-btn-today:active,
+#cal-btn-copy-day:active,
+#cal-btn-quick-kcal:active {
+    transform: scale(0.96);
+}
+
+/* Calorie Hero Card */
+.cal-hero-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 20px 18px 18px;
+    box-shadow: var(--cal-card-shadow);
+    position: relative;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.cal-hero-card::before {
+    content: '';
+    position: absolute;
+    top: -65px;
+    right: -55px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, var(--cal-accent-soft) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.cal-hero-card::after {
+    content: '';
+    position: absolute;
+    bottom: -75px;
+    left: -55px;
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, var(--cal-purple-soft) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.cal-hero-card.is-over::before {
+    background: radial-gradient(circle, var(--cal-over-soft) 0%, transparent 70%);
+}
+
+.cal-hero-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.cal-ring-wrap {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cal-ring-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.cal-ring-svg circle:first-child,
+.cal-ring-track {
+    fill: none;
+    stroke: var(--progress-bg);
+    stroke-width: 12;
+}
+
+.cal-ring-progress,
+#cal-ring-progress {
+    fill: none;
+    stroke: var(--cal-accent);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+    filter: drop-shadow(0 0 8px var(--cal-accent-glow));
+}
+
+.cal-ring-over,
+#cal-ring-over {
+    fill: none;
+    stroke: var(--cal-over);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    filter: drop-shadow(0 0 8px rgba(255, 82, 82, 0.45));
+}
+
+.cal-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    pointer-events: none;
+}
+
+.cal-remaining-val,
+#cal-remaining-val {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1.05;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-remaining-label,
+#cal-remaining-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.cal-hero-card.is-over #cal-ring-progress,
+.cal-ring-wrap.is-over #cal-ring-progress {
+    stroke: var(--cal-over);
+    filter: drop-shadow(0 0 8px rgba(255, 82, 82, 0.4));
+}
+
+.cal-hero-card.is-over #cal-remaining-val,
+.cal-ring-wrap.is-over #cal-remaining-val,
+#cal-remaining-val.is-over {
+    color: var(--cal-over);
+}
+
+/* Balance Traffic-Light Badge */
+.cal-balance-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    position: relative;
+    z-index: 1;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.cal-balance-badge.good {
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    border-color: var(--cal-accent-border);
+}
+
+.cal-balance-badge.warn {
+    background: var(--cal-fat-soft);
+    color: var(--cal-fat);
+    border-color: rgba(255, 183, 77, 0.35);
+}
+
+.cal-balance-badge.over {
+    background: var(--cal-over-soft);
+    color: var(--cal-over);
+    border-color: var(--cal-over-border);
+}
+
+/* 3-Column Hero Summary Metrics */
+.cal-hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: 16px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.cal-hero-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.cal-metric-label,
+.cal-hero-metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-metric-val,
+.cal-hero-metric-val,
+#cal-eaten-val,
+#cal-burned-val,
+#cal-goal-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+#cal-eaten-val {
+    color: var(--cal-accent);
+}
+
+.cal-metric-val.burned,
+#cal-burned-val {
+    color: var(--cal-activity);
+}
+
+#cal-goal-val {
+    color: var(--primary-color);
+}
+
+/* Macro Bars Grid */
+.cal-macros-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.cal-macro-item,
+.cal-macro-card {
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cal-macro-top,
+.cal-macro-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.cal-macro-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cal-macro-item.protein .cal-macro-name,
+.cal-macro-card.protein .cal-macro-name {
+    color: var(--cal-protein);
+}
+
+.cal-macro-item.fat .cal-macro-name,
+.cal-macro-card.fat .cal-macro-name {
+    color: var(--cal-fat);
+}
+
+.cal-macro-item.carbs .cal-macro-name,
+.cal-macro-card.carbs .cal-macro-name {
+    color: var(--cal-carbs);
+}
+
+.cal-macro-item.fiber .cal-macro-name,
+.cal-macro-card.fiber .cal-macro-name {
+    color: var(--cal-fiber);
+}
+
+.cal-macro-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cal-macro-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--progress-bg);
+    overflow: hidden;
+}
+
+.cal-macro-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.protein .cal-macro-fill,
+#cal-macro-p-bar {
+    background: linear-gradient(90deg, #1e88e5, #42a5f5);
+}
+
+.fat .cal-macro-fill,
+#cal-macro-f-bar {
+    background: linear-gradient(90deg, #fb8c00, #ffb74d);
+}
+
+.carbs .cal-macro-fill,
+#cal-macro-c-bar {
+    background: linear-gradient(90deg, #7c4dff, #b388ff);
+}
+
+.fiber .cal-macro-fill,
+#cal-macro-fiber-bar {
+    background: linear-gradient(90deg, #00c853, #69f0ae);
+}
+
+.cal-sugar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: var(--cal-glass-bg);
+    border: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 1;
+}
+
+.cal-sugar-pill,
+#cal-sugar-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--surface-light);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Meals Accordion List */
+#cal-meals-container,
+.cal-meals-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.cal-meal-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    overflow: clip;
+    box-shadow: var(--cal-card-shadow);
+    transition: border-color 0.2s;
+}
+
+.cal-meal-card:hover {
+    border-color: rgba(105, 240, 174, 0.22);
+}
+
+.cal-meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-meal-header:hover {
+    background: var(--cal-glass-bg);
+}
+
+.cal-meal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.cal-meal-emoji {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.cal-meal-info,
+.cal-meal-heading {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cal-meal-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-meal-meta {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-meal-kcal-badge {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.cal-meal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cal-meal-copy-btn {
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-meal-copy-btn:hover {
+    color: var(--primary-color);
+    border-color: var(--cal-purple-border);
+    background: var(--cal-purple-soft);
+}
+
+.cal-meal-add-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-meal-add-btn:hover {
+    background: rgba(105, 240, 174, 0.24);
+}
+
+.cal-meal-add-btn:active {
+    transform: scale(0.92);
+}
+
+.cal-meal-chevron {
+    color: var(--text-secondary);
+    font-size: 12px;
+    transition: transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cal-meal-card.collapsed .cal-meal-chevron {
+    transform: rotate(-90deg);
+}
+
+.cal-meal-body {
+    border-top: 1px solid var(--border-color);
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cal-meal-card.collapsed .cal-meal-body {
+    display: none;
+}
+
+.cal-meal-empty {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    padding: 10px 8px;
+    opacity: 0.85;
+}
+
+/* Food Entry Row */
+.cal-entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface-light);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-entry-row:hover {
+    border-color: var(--cal-accent-border);
+}
+
+.cal-entry-row:active {
+    transform: scale(0.99);
+}
+
+.cal-entry-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cal-entry-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-entry-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cal-entry-macros {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-entry-macros .mp { color: var(--cal-protein); }
+.cal-entry-macros .mf { color: var(--cal-fat); }
+.cal-entry-macros .mc { color: var(--cal-carbs); }
+
+.cal-entry-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cal-entry-kcal {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-entry-del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 17px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+}
+
+.cal-entry-del-btn:hover,
+.cal-entry-del-btn:active {
+    background: var(--cal-over-soft);
+    color: var(--cal-over);
+}
+
+/* Water Tracker Card */
+.cal-water-card {
+    overflow: clip;
+}
+
+.cal-water-card::before {
+    content: '';
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, var(--cal-water-soft) 0%, transparent 72%);
+    pointer-events: none;
+}
+
+.cal-water-counter,
+.cal-water-stats {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+#cal-water-val {
+    color: var(--cal-water);
+    font-weight: 800;
+    font-size: 15px;
+}
+
+#cal-water-goal {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.cal-water-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--progress-bg);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.cal-water-progress-fill,
+#cal-water-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #0288d1, #29b6f6, #81d4fa);
+    box-shadow: 0 0 10px rgba(41, 182, 246, 0.35);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cal-water-glasses,
+#cal-water-glasses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.cal-glass-btn {
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: transform 0.16s, opacity 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-glass-btn:hover {
+    opacity: 0.85;
+    border-color: var(--cal-water-border);
+}
+
+.cal-glass-btn.filled {
+    opacity: 1;
+    background: var(--cal-water-soft);
+    border-color: var(--cal-water-border);
+    color: var(--cal-water);
+    box-shadow: 0 2px 10px rgba(41, 182, 246, 0.2);
+}
+
+.cal-glass-btn:active {
+    transform: scale(0.9);
+}
+
+.cal-water-actions,
+.cal-water-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cal-water-btn {
+    flex: 1;
+    min-width: 64px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-water-btn:hover {
+    border-color: var(--cal-water-border);
+    color: var(--cal-water);
+}
+
+.cal-water-btn.primary {
+    background: var(--cal-water-soft);
+    border-color: var(--cal-water-border);
+    color: var(--cal-water);
+}
+
+.cal-water-btn.primary:hover {
+    background: rgba(41, 182, 246, 0.25);
+}
+
+.cal-water-btn:active {
+    transform: scale(0.95);
+}
+
+/* Activity Card */
+.cal-activity-card {
+    overflow: clip;
+}
+
+.cal-activity-card::before {
+    content: '';
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, var(--cal-activity-soft) 0%, transparent 72%);
+    pointer-events: none;
+}
+
+.cal-activity-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cal-activity-total,
+#cal-activity-total {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--cal-activity);
+    font-variant-numeric: tabular-nums;
+}
+
+#cal-btn-add-activity {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--cal-activity-border);
+    background: var(--cal-activity-soft);
+    color: var(--cal-activity);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cal-btn-add-activity:hover {
+    background: rgba(255, 112, 67, 0.25);
+}
+
+#cal-btn-add-activity:active {
+    transform: scale(0.95);
+}
+
+.cal-activities-list,
+#cal-activities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cal-act-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cal-act-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+}
+
+.cal-act-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cal-act-emoji {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.cal-act-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cal-act-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-act-meta {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+.cal-act-kcal {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--cal-activity);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-act-del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 17px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+}
+
+.cal-act-del-btn:hover,
+.cal-act-del-btn:active {
+    background: var(--cal-over-soft);
+    color: var(--cal-over);
+}
+
+/* ==========================================================================
+   4. FOODS & RECIPES VIEW (#cal-view-foods)
+   ========================================================================== */
+
+.cal-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.cal-search-input-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 0 12px;
+    height: 44px;
+    transition: border-color 0.2s;
+}
+
+.cal-search-input-wrap:focus-within {
+    border-color: var(--cal-accent);
+}
+
+#cal-foods-search,
+#cal-sheet-food-search,
+#cal-rec-ing-search,
+#cal-act-search {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 0 14px;
+    color: var(--text-primary);
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.cal-search-input-wrap input {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: 100% !important;
+}
+
+#cal-foods-search:focus,
+#cal-sheet-food-search:focus,
+#cal-rec-ing-search:focus,
+#cal-act-search:focus {
+    border-color: var(--cal-accent);
+}
+
+.cal-online-btn,
+#cal-btn-online-search,
+#cal-sheet-online-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid var(--cal-purple-border);
+    background: var(--cal-purple-soft);
+    color: var(--primary-color);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.18s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-online-btn:hover,
+#cal-btn-online-search:hover,
+#cal-sheet-online-btn:hover {
+    background: rgba(179, 136, 255, 0.24);
+}
+
+.cal-online-btn:active,
+#cal-btn-online-search:active,
+#cal-sheet-online-btn:active {
+    transform: scale(0.96);
+}
+
+.cal-online-status,
+#cal-online-status {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+}
+
+.cal-online-status:empty,
+#cal-online-status:empty {
+    display: none;
+}
+
+.cal-foods-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cal-foods-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.cal-foods-tab {
+    flex: 1;
+    min-width: max-content;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    white-space: nowrap;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-foods-tab.active {
+    background: var(--surface-color);
+    color: var(--cal-accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.cal-foods-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.cal-action-btn,
+#cal-btn-new-custom-food,
+#cal-btn-new-recipe {
+    padding: 11px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.18s, border-color 0.18s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-action-btn,
+#cal-btn-new-custom-food {
+    background: var(--cal-accent-soft);
+    border: 1px solid var(--cal-accent-border);
+    color: var(--cal-accent);
+}
+
+.cal-action-btn.secondary,
+#cal-btn-new-recipe {
+    background: var(--cal-purple-soft);
+    border: 1px solid var(--cal-purple-border);
+    color: var(--primary-color);
+}
+
+.cal-action-btn:active,
+#cal-btn-new-custom-food:active,
+#cal-btn-new-recipe:active {
+    transform: scale(0.97);
+}
+
+.cal-food-cats-scroll,
+#cal-food-cats-scroll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 0;
+    width: 100%;
+}
+
+.cal-food-cats-scroll::-webkit-scrollbar,
+#cal-food-cats-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.cal-cat-pill {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-cat-pill:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--text-primary);
+}
+
+.cal-cat-pill.active {
+    border-color: var(--cal-accent);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+}
+
+/* Food List & Items */
+.cal-foods-list,
+#cal-foods-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+}
+
+.cal-food-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-food-item:hover {
+    border-color: var(--cal-accent-border);
+}
+
+.cal-food-item:active {
+    transform: scale(0.99);
+}
+
+.cal-food-emoji {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.cal-food-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cal-food-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.cal-food-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.cal-badge,
+.cal-food-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.cal-badge.recipe,
+.cal-food-badge.recipe {
+    background: var(--cal-purple-soft);
+    color: var(--primary-color);
+    border-color: var(--cal-purple-border);
+}
+
+.cal-badge.custom,
+.cal-food-badge.custom {
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    border-color: var(--cal-accent-border);
+}
+
+.cal-badge.online,
+.cal-food-badge.online {
+    background: var(--cal-water-soft);
+    color: var(--cal-water);
+    border-color: var(--cal-water-border);
+}
+
+.cal-badge.gi {
+    background: var(--cal-fat-soft);
+    color: var(--cal-fat);
+    border-color: transparent;
+}
+
+.cal-badge.gi-low,
+.cal-food-badge.gi-low {
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    border-color: transparent;
+}
+
+.cal-badge.gi-med,
+.cal-food-badge.gi-med {
+    background: var(--cal-fat-soft);
+    color: var(--cal-fat);
+    border-color: transparent;
+}
+
+.cal-badge.gi-high,
+.cal-food-badge.gi-high {
+    background: var(--cal-over-soft);
+    color: var(--cal-over);
+    border-color: transparent;
+}
+
+.cal-food-macros-line {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-food-kcal-col {
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-food-kcal-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+.cal-food-kcal-unit {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-food-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.cal-fav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-fav-btn.active {
+    color: #ffb74d;
+    background: var(--cal-fat-soft);
+    border-color: rgba(255, 183, 77, 0.45);
+}
+
+.cal-fav-btn:active {
+    transform: scale(0.9);
+}
+
+.cal-quick-add-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-quick-add-btn:hover {
+    background: rgba(105, 240, 174, 0.24);
+}
+
+.cal-quick-add-btn:active {
+    transform: scale(0.9);
+}
+
+.cal-edit-food-btn,
+.cal-save-online-btn,
+.cal-food-edit-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-edit-food-btn:hover,
+.cal-food-edit-btn:hover {
+    color: var(--primary-color);
+    border-color: var(--cal-purple-border);
+    background: var(--cal-purple-soft);
+}
+
+.cal-save-online-btn:hover {
+    color: var(--cal-accent);
+    border-color: var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+}
+
+/* ==========================================================================
+   5. STATS & WEIGHT VIEW (#cal-view-stats)
+   ========================================================================== */
+
+.cal-stats-period-bar {
+    display: flex;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+}
+
+.cal-stats-period-pill {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-stats-period-pill.active {
+    background: var(--surface-color);
+    color: var(--cal-accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* 4-Card KPI Strip */
+.cal-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.cal-kpi-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--cal-card-shadow);
+}
+
+.cal-kpi-val {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Chart Boxes */
+.cal-chart-box {
+    position: relative;
+    height: 210px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.cal-donut-box {
+    position: relative;
+    height: 195px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.cal-chart-box .cal-empty-state,
+.cal-donut-box .cal-empty-state {
+    position: absolute;
+    inset: 0;
+}
+
+.cal-macro-legend,
+#cal-macro-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 14px;
+    margin-top: 12px;
+}
+
+.cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.cal-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Weight & BMI Card */
+.cal-weight-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.cal-weight-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.cal-weight-stat {
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    padding: 10px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.cal-weight-stat strong,
+.cal-weight-stat-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-weight-lbl,
+.cal-weight-stat-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-bmi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.cal-bmi-badge,
+#cal-bmi-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    background: var(--surface-color);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.cal-bmi-badge.underweight,
+#cal-bmi-badge.underweight {
+    background: var(--cal-protein-soft);
+    color: var(--cal-protein);
+    border-color: rgba(66, 165, 245, 0.35);
+}
+
+.cal-bmi-badge.normal,
+#cal-bmi-badge.normal {
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    border-color: var(--cal-accent-border);
+}
+
+.cal-bmi-badge.overweight,
+#cal-bmi-badge.overweight {
+    background: var(--cal-fat-soft);
+    color: var(--cal-fat);
+    border-color: rgba(255, 183, 77, 0.38);
+}
+
+.cal-bmi-badge.obese,
+#cal-bmi-badge.obese {
+    background: var(--cal-over-soft);
+    color: var(--cal-over);
+    border-color: var(--cal-over-border);
+}
+
+.cal-bmi-bar-wrap {
+    position: relative;
+    margin: 8px 0 18px;
+    padding: 6px 0;
+}
+
+.cal-bmi-bar,
+.cal-bmi-zones,
+.cal-bmi-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14fr 26fr 20fr 40fr;
+    height: 10px;
+    border-radius: 99px;
+    overflow: visible;
+    gap: 2px;
+}
+
+.cal-bmi-seg {
+    display: block;
+    height: 100%;
+}
+
+.cal-bmi-seg:first-of-type {
+    border-radius: 99px 0 0 99px;
+}
+
+.cal-bmi-seg:last-of-type {
+    border-radius: 0 99px 99px 0;
+}
+
+.cal-bmi-seg.under,
+.cal-bmi-zone.underweight { background: var(--cal-protein); }
+.cal-bmi-seg.normal,
+.cal-bmi-zone.normal      { background: var(--cal-accent); }
+.cal-bmi-seg.over,
+.cal-bmi-zone.overweight  { background: var(--cal-fat); }
+.cal-bmi-seg.obese,
+.cal-bmi-zone.obese       { background: var(--cal-over); }
+
+.cal-bmi-marker,
+#cal-bmi-marker {
+    position: absolute;
+    top: 50%;
+    left: 28%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--surface-color);
+    box-shadow: 0 0 0 2px var(--text-primary), 0 3px 10px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, -50%);
+    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.cal-bmi-scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+.cal-weight-history,
+#cal-weight-history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.cal-weight-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+}
+
+.cal-weight-row-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.cal-weight-row-date {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-weight-row-meta {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-weight-row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cal-weight-row-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Compliance Heatmap */
+.cal-compliance-grid,
+#cal-compliance-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.cal-day-dot {
+    aspect-ratio: 1;
+    min-height: 30px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    transition: transform 0.15s;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-day-dot:hover {
+    transform: scale(1.06);
+}
+
+.cal-day-dot.hit {
+    background: var(--cal-accent-soft);
+    border-color: var(--cal-accent-border);
+    color: var(--cal-accent);
+}
+
+.cal-day-dot.close {
+    background: var(--cal-fat-soft);
+    border-color: rgba(255, 183, 77, 0.42);
+    color: var(--cal-fat);
+}
+
+.cal-day-dot.over {
+    background: var(--cal-over-soft);
+    border-color: var(--cal-over-border);
+    color: var(--cal-over);
+}
+
+.cal-day-dot.empty {
+    opacity: 0.4;
+}
+
+.cal-compliance-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* Smart Insights */
+.cal-insights-list,
+#cal-insights-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cal-insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-left: 3.5px solid var(--primary-color);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-primary);
+}
+
+.cal-insight-item.good {
+    border-left-color: var(--cal-accent);
+}
+
+.cal-insight-item.warn {
+    border-left-color: var(--cal-fat);
+}
+
+.cal-insight-item.info {
+    border-left-color: var(--cal-protein);
+}
+
+/* ==========================================================================
+   6. PROFILE & CALCULATOR VIEW (#cal-view-profile)
+   ========================================================================== */
+
+#cal-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cal-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cal-form-grid .form-group.full,
+.cal-form-grid .cal-span-full {
+    grid-column: 1 / -1;
+}
+
+#cal-btn-recalc {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cal-btn-recalc:hover {
+    background: rgba(105, 240, 174, 0.22);
+}
+
+#cal-btn-recalc:active {
+    transform: scale(0.98);
+}
+
+.cal-plan-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.cal-plan-tile {
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cal-plan-tile.accent {
+    background: var(--cal-accent-soft);
+    border-color: var(--cal-accent-border);
+}
+
+.cal-plan-tile span,
+.cal-plan-tile-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-plan-tile strong,
+.cal-plan-tile-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-plan-tile.accent strong,
+.cal-plan-tile.accent .cal-plan-tile-val {
+    color: var(--cal-accent);
+}
+
+/* Macro Preset Pills */
+.cal-preset-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.cal-preset-pill {
+    padding: 7px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-preset-pill:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--text-primary);
+}
+
+.cal-preset-pill.active {
+    border-color: var(--cal-accent);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+}
+
+.cal-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    border-radius: 14px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+#cal-btn-save-profile {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: none;
+    background: var(--cal-btn-gradient);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px var(--cal-accent-glow);
+    transition: transform 0.16s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cal-btn-save-profile:active {
+    transform: scale(0.98);
+}
+
+#cal-view-profile .settings-group {
+    width: 100%;
+}
+
+/* ==========================================================================
+   7. BOTTOM SHEETS (All 7 Calories Modals)
+   ========================================================================== */
+
+#cal-add-food-sheet,
+#cal-food-detail-sheet,
+#cal-quick-kcal-sheet,
+#cal-custom-food-sheet,
+#cal-recipe-sheet,
+#cal-activity-sheet,
+#cal-weight-sheet {
+    gap: 0;
+}
+
+/* Ensure detail / sub-sheets sit cleanly above the add-food picker sheet */
+#cal-food-detail-sheet.open,
+#cal-custom-food-sheet.open,
+#cal-recipe-sheet.open {
+    z-index: 150 !important;
+}
+
+#cal-add-food-sheet .sheet-header,
+#cal-food-detail-sheet .sheet-header,
+#cal-quick-kcal-sheet .sheet-header,
+#cal-custom-food-sheet .sheet-header,
+#cal-recipe-sheet .sheet-header,
+#cal-activity-sheet .sheet-header,
+#cal-weight-sheet .sheet-header {
+    margin-bottom: 16px;
+    gap: 10px;
+}
+
+#cal-add-food-sheet .sheet-header h2,
+#cal-food-detail-sheet .sheet-header h2,
+#cal-quick-kcal-sheet .sheet-header h2,
+#cal-custom-food-sheet .sheet-header h2,
+#cal-recipe-sheet .sheet-header h2,
+#cal-activity-sheet .sheet-header h2,
+#cal-weight-sheet .sheet-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Add Food Sheet Tabs & Scroll List */
+#cal-sheet-food-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 10px 0;
+    flex-shrink: 0;
+}
+
+#cal-sheet-food-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.cal-sheet-tab {
+    flex: 1;
+    min-width: max-content;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s;
+    white-space: nowrap;
+}
+
+.cal-sheet-tab.active {
+    background: var(--surface-color);
+    color: var(--cal-accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+#cal-sheet-food-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 2px;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Serving Chips & Food Detail Macro Preview */
+.cal-serving-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.cal-serving-chip {
+    padding: 7px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-light);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-serving-chip:hover {
+    border-color: var(--cal-accent-border);
+}
+
+.cal-serving-chip.active {
+    background: var(--cal-accent-soft);
+    border-color: var(--cal-accent);
+    color: var(--cal-accent);
+}
+
+.cal-serving-chip:active {
+    transform: scale(0.95);
+}
+
+.cal-detail-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px 10px;
+    border-radius: 16px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.cal-detail-preview-item,
+.cal-detail-preview-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cal-detail-preview-item strong,
+.cal-detail-preview-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-detail-preview-item span,
+.cal-detail-preview-lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-detail-preview-item.kcal strong,
+#cal-detail-preview-kcal { color: var(--cal-accent); }
+.cal-detail-preview-item.protein strong,
+#cal-detail-preview-p    { color: var(--cal-protein); }
+.cal-detail-preview-item.fat strong,
+#cal-detail-preview-f    { color: var(--cal-fat); }
+.cal-detail-preview-item.carbs strong,
+#cal-detail-preview-c    { color: var(--cal-carbs); }
+.cal-detail-preview-item.fiber strong,
+#cal-detail-preview-fiber { color: var(--cal-fiber); }
+
+/* Recipe Builder Ingredients */
+.cal-ing-results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 175px;
+    overflow-y: auto;
+    margin-top: 6px;
+}
+
+.cal-ing-results:empty {
+    display: none;
+}
+
+.cal-ing-pick-btn,
+.cal-ing-result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.cal-ing-pick-btn:hover,
+.cal-ing-result-item:hover {
+    border-color: var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+}
+
+.cal-ing-pick-kcal {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cal-ing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cal-ing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+}
+
+.cal-ing-info,
+.cal-ing-row-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-ing-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.cal-ing-grams-input,
+.cal-ing-row input[type="number"] {
+    width: 72px !important;
+    height: 34px !important;
+    padding: 4px 8px !important;
+    border-radius: 9px !important;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 13px !important;
+    font-weight: 700;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.cal-ing-unit {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cal-rec-summary,
+#cal-rec-summary {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--cal-accent-soft);
+    border: 1px solid var(--cal-accent-border);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cal-rec-sum-line {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.cal-rec-sum-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Activity Picker Sheet */
+.cal-act-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 2px;
+    margin: 10px 0 12px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cal-act-pick-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-act-pick-item:hover {
+    border-color: var(--cal-activity-border);
+}
+
+.cal-act-pick-item.selected {
+    border-color: var(--cal-activity);
+    background: var(--cal-activity-soft);
+    color: var(--cal-activity);
+}
+
+.cal-act-pick-met {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+/* Toast feedback for save/copy actions */
+.cal-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 16px);
+    background: var(--surface-color);
+    color: var(--text-primary);
+    border: 1px solid var(--cal-accent-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 250;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+.cal-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   7B. REGION FILTERS, BRAND BADGES & INLINE CUSTOM PRODUCT UX
+   ========================================================================== */
+
+/* Region Filter Bar (Foods Catalog & Add Food Sheet) */
+.cal-region-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cal-region-bar.cal-sheet-region-bar {
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.cal-region-pill,
+.cal-sheet-region-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-region-bar:not(.cal-sheet-region-bar) .cal-region-pill {
+    flex: 1;
+    min-width: max-content;
+}
+
+.cal-sheet-region-pill {
+    padding: 6px 10px;
+    font-size: 12px;
+    background: var(--surface-light);
+}
+
+.cal-region-pill:hover,
+.cal-sheet-region-pill:hover {
+    border-color: var(--cal-accent-border);
+    color: var(--text-primary);
+}
+
+.cal-region-pill.active,
+.cal-sheet-region-pill.active {
+    background: var(--cal-accent-soft);
+    border-color: var(--cal-accent);
+    color: var(--cal-accent);
+    box-shadow: 0 2px 10px var(--cal-accent-soft);
+}
+
+.cal-region-pill:active,
+.cal-sheet-region-pill:active {
+    transform: scale(0.96);
+}
+
+/* Prominent "+ Свій продукт" CTA inside Add Food Sheet */
+#cal-sheet-btn-new-custom,
+.cal-sheet-custom-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cal-sheet-btn-new-custom:hover,
+.cal-sheet-custom-btn:hover {
+    background: rgba(105, 240, 174, 0.24);
+    border-color: var(--cal-accent);
+    box-shadow: 0 2px 10px var(--cal-accent-soft);
+}
+
+#cal-sheet-btn-new-custom:active,
+.cal-sheet-custom-btn:active {
+    transform: scale(0.96);
+}
+
+/* Food Card Region & Brand Badges */
+.cal-region-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: rgba(255, 82, 82, 0.12);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 82, 82, 0.28);
+    white-space: nowrap;
+}
+
+.cal-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--cal-purple-soft);
+    color: var(--primary-color);
+    border: 1px solid var(--cal-purple-border);
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Inline Empty / Not-Found Create Custom Product CTA */
+.cal-empty-create-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 14px;
+    border-radius: 16px;
+    background: var(--cal-glass-bg);
+    border: 1px dashed var(--cal-accent-border);
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    line-height: 1.4;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cal-empty-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--cal-accent);
+    background: var(--cal-accent-soft);
+    color: var(--cal-accent);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 100%;
+    transition: background 0.18s, box-shadow 0.18s, transform 0.14s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cal-empty-create-btn:hover {
+    background: rgba(105, 240, 174, 0.24);
+    box-shadow: 0 4px 14px var(--cal-accent-soft);
+}
+
+.cal-empty-create-btn:active {
+    transform: scale(0.97);
+}
+
+/* Custom Food Sheet: Auto-add-to-diary Checkbox Row */
+.cal-cf-checkbox-row {
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: var(--surface-light);
+    border: 1px solid var(--border-color);
+    transition: border-color 0.18s, background 0.18s;
+}
+
+.cal-cf-checkbox-row:has(input:checked) {
+    border-color: var(--cal-accent-border);
+    background: var(--cal-accent-soft);
+}
+
+.cal-cf-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
+    text-transform: none !important;
+}
+
+.cal-cf-checkbox-label input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: var(--cal-accent-strong);
+    cursor: pointer;
+    margin: 0;
+}
+
+/* ==========================================================================
+   8. LIGHT THEME REFINEMENTS
+   ========================================================================== */
+
+body.light-theme .cal-hero-card,
+body.light-theme .cal-card,
+body.light-theme .cal-meal-card,
+body.light-theme .cal-food-item,
+body.light-theme .cal-kpi-card {
+    box-shadow: var(--cal-card-shadow);
+}
+
+body.light-theme .cal-foods-tab.active,
+body.light-theme .cal-stats-period-pill.active,
+body.light-theme .cal-sheet-tab.active,
+body.light-theme .cal-region-pill.active,
+body.light-theme .cal-sheet-region-pill.active {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .cal-region-badge {
+    background: rgba(229, 57, 53, 0.08);
+    border-color: rgba(229, 57, 53, 0.22);
+    color: #c62828;
+}
+
+body.light-theme #cal-sheet-btn-new-custom:hover,
+body.light-theme .cal-sheet-custom-btn:hover,
+body.light-theme .cal-empty-create-btn:hover {
+    background: rgba(0, 168, 89, 0.18);
+}
+
+body.light-theme #cal-bmi-marker {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #1d1d1f, 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* ==========================================================================
+   9. MOBILE FINE-TUNING (< 480px & < 370px)
+   ========================================================================== */
+
+@media (max-width: 480px) {
+    .calories-tab-view {
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 14px;
+    }
+
+    .cal-hero-card {
+        padding: 16px 14px;
+        border-radius: 20px;
+    }
+
+    .cal-card {
+        padding: 15px;
+        border-radius: 18px;
+    }
+
+    .cal-ring-wrap {
+        width: 164px;
+        height: 164px;
+    }
+
+    #cal-remaining-val {
+        font-size: 29px;
+    }
+
+    .cal-detail-preview-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .cal-weight-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 370px) {
+    .cal-nav-btn {
+        padding: 6px 4px;
+        font-size: 10px;
+    }
+
+    .cal-macros-grid {
+        gap: 8px;
+    }
+
+    .cal-macro-item,
+    .cal-macro-card {
+        padding: 8px 10px;
+    }
+
+    .cal-foods-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .cal-kpi-val {
+        font-size: 18px;
+    }
+}
+
+/* ==========================================================================
+   10. DESKTOP RESPONSIVE LAYOUT (>= 960px)
+   ========================================================================== */
+
+@media (min-width: 960px) {
+    .desktop-shell.calories-mode-active #calories-bottom-nav,
+    .desktop-shell.calories-mode-active #calories-fab-add,
+    .desktop-shell.calories-mode-active .calories-bottom-nav,
+    .desktop-shell.calories-mode-active .calories-fab {
+        display: none !important;
+    }
+
+    .desktop-shell.calories-mode-active .calories-tab-view {
+        max-width: 1080px;
+        width: 100%;
+        margin: 0 auto;
+        padding-bottom: 48px !important;
+    }
+
+    /* Diary View: 2-Column Dashboard */
+    .desktop-shell.calories-mode-active #cal-view-diary.active {
+        display: grid !important;
+        grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.18fr);
+        grid-auto-flow: dense;
+        gap: 20px;
+        align-items: start;
+        align-content: start;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-date-bar {
+        grid-column: 1 / -1;
+        flex-wrap: nowrap;
+        gap: 12px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-date-bar .cal-date-nav-row {
+        width: auto;
+        flex: 0 1 360px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-date-bar .cal-quick-actions-row {
+        width: auto;
+        flex-basis: auto;
+        flex-wrap: nowrap;
+        margin-left: auto;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary > .cal-quick-actions-row {
+        grid-column: 1 / -1;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-hero-card,
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-water-card,
+    .desktop-shell.calories-mode-active #cal-view-diary .cal-activity-card {
+        grid-column: 1;
+        overflow: clip;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-diary #cal-meals-container {
+        grid-column: 2;
+        grid-row: span 4;
+    }
+
+    /* Foods & Recipes View: 2-Column Catalog Grid */
+    .desktop-shell.calories-mode-active #cal-view-foods.active {
+        max-width: 1040px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-foods-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-foods-list .cal-empty-state,
+    .desktop-shell.calories-mode-active #cal-foods-list .cal-empty-create-box {
+        grid-column: 1 / -1;
+    }
+
+    /* Stats & Weight View: 4-col KPIs + 2-col Charts Grid */
+    .desktop-shell.calories-mode-active #cal-view-stats.active {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+        align-content: start;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-stats-period-bar,
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-kpi-grid {
+        grid-column: 1 / -1;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-weight-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-card:has(#cal-insights-list) {
+        grid-column: 1 / -1;
+    }
+
+    .desktop-shell.calories-mode-active #cal-insights-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    /* Profile & Calculator View: 2-Column Cards Grid */
+    .desktop-shell.calories-mode-active #cal-view-profile.active {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+        align-content: start;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-profile .settings-group,
+    .desktop-shell.calories-mode-active #cal-view-profile .settings-container {
+        grid-column: 1 / -1;
+    }
+
+    .desktop-shell.calories-mode-active .cal-plan-preview-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Desktop Toast positioning */
+    .cal-toast {
+        bottom: 28px;
+    }
+}

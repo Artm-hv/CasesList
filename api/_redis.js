@@ -117,7 +117,13 @@ export const SYNC_STORES = [
   'transactions',
   'finCategories',
   'budgets',
-  'savingsGoals'
+  'savingsGoals',
+  'calEntries',
+  'calCustomFoods',
+  'calWater',
+  'calActivities',
+  'calBodyLogs',
+  'calProfile'
 ];
 
 /**

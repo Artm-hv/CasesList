@@ -45,6 +45,26 @@ const DB = {
             if (!db.objectStoreNames.contains('savingsGoals')) {
                 db.createObjectStore('savingsGoals', { keyPath: 'id' });
             }
+            if (!db.objectStoreNames.contains('calEntries')) {
+                const calStore = db.createObjectStore('calEntries', { keyPath: 'id' });
+                calStore.createIndex('date', 'date', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('calCustomFoods')) {
+                db.createObjectStore('calCustomFoods', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calWater')) {
+                db.createObjectStore('calWater', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calActivities')) {
+                const actStore = db.createObjectStore('calActivities', { keyPath: 'id' });
+                actStore.createIndex('date', 'date', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('calBodyLogs')) {
+                db.createObjectStore('calBodyLogs', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calProfile')) {
+                db.createObjectStore('calProfile', { keyPath: 'id' });
+            }
         };
 
         request.onsuccess = async (e) => {
@@ -156,11 +176,45 @@ const DB = {
     savingsGoals: (mode, method, data = null) => DB._runStoreOp('savingsGoals', mode, method, data),
 
     /**
-     * Export all 7 object stores as a plain JS object for cloud sync
+     * General query for calorie food entries
+     */
+    calEntries: (mode, method, data = null) => DB._runStoreOp('calEntries', mode, method, data),
+
+    /**
+     * General query for custom foods & recipes
+     */
+    calCustomFoods: (mode, method, data = null) => DB._runStoreOp('calCustomFoods', mode, method, data),
+
+    /**
+     * General query for daily water logs
+     */
+    calWater: (mode, method, data = null) => DB._runStoreOp('calWater', mode, method, data),
+
+    /**
+     * General query for physical activity logs
+     */
+    calActivities: (mode, method, data = null) => DB._runStoreOp('calActivities', mode, method, data),
+
+    /**
+     * General query for weight & body measurements logs
+     */
+    calBodyLogs: (mode, method, data = null) => DB._runStoreOp('calBodyLogs', mode, method, data),
+
+    /**
+     * General query for nutrition profile & goals
+     */
+    calProfile: (mode, method, data = null) => DB._runStoreOp('calProfile', mode, method, data),
+
+    /**
+     * Export all 13 object stores as a plain JS object for cloud sync
      */
     exportAll: async () => {
         if (!DB.instance) await DB.init();
-        const storeNames = ['tasks', 'habits', 'categories', 'transactions', 'finCategories', 'budgets', 'savingsGoals'];
+        const storeNames = [
+            'tasks', 'habits', 'categories',
+            'transactions', 'finCategories', 'budgets', 'savingsGoals',
+            'calEntries', 'calCustomFoods', 'calWater', 'calActivities', 'calBodyLogs', 'calProfile'
+        ];
         const snapshot = {};
         for (const name of storeNames) {
             snapshot[name] = await new Promise((resolve, reject) => {
@@ -177,13 +231,17 @@ const DB = {
     },
 
     /**
-     * Import snapshot into all 7 object stores (optionally merging instead of replacing)
+     * Import snapshot into all 13 object stores (optionally merging instead of replacing)
      */
     importAll: async (snapshot, { merge = false } = {}) => {
         if (!snapshot || typeof snapshot !== 'object') return;
         if (!DB.instance) await DB.init();
 
-        const storeNames = ['tasks', 'habits', 'categories', 'transactions', 'finCategories', 'budgets', 'savingsGoals'];
+        const storeNames = [
+            'tasks', 'habits', 'categories',
+            'transactions', 'finCategories', 'budgets', 'savingsGoals',
+            'calEntries', 'calCustomFoods', 'calWater', 'calActivities', 'calBodyLogs', 'calProfile'
+        ];
         DB._suppressNotify = true;
         try {
             await new Promise((resolve, reject) => {

@@ -79,8 +79,8 @@
 
     .desktop-mode-switch {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
         background: var(--surface-light);
         padding: 4px;
         border-radius: 12px;
@@ -90,11 +90,12 @@
         border: none;
         background: transparent;
         color: var(--text-secondary);
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
-        padding: 8px 6px;
+        padding: 8px 4px;
         border-radius: 9px;
         cursor: pointer;
+        white-space: nowrap;
         transition: 0.2s;
     }
 
@@ -279,7 +280,9 @@
     .bottom-nav,
     .fab,
     #fab-add,
-    #finance-fab-add {
+    #finance-fab-add,
+    #calories-bottom-nav,
+    #calories-fab-add {
         display: none !important;
     }
 
@@ -374,11 +377,11 @@
 
 /* ================= RIGHT CONTEXT PANEL (>= 1240px) ================= */
 @media (min-width: 1240px) {
-    .desktop-shell:not(.finance-mode-active) {
+    .desktop-shell:not(.finance-mode-active):not(.calories-mode-active) {
         grid-template-columns: 256px minmax(0, 1fr) 320px;
     }
 
-    .desktop-shell:not(.finance-mode-active) .desktop-right-panel {
+    .desktop-shell:not(.finance-mode-active):not(.calories-mode-active) .desktop-right-panel {
         display: flex;
         flex-direction: column;
         height: 100vh;
@@ -387,6 +390,10 @@
         padding: 20px 18px;
         gap: 16px;
         overflow-y: auto;
+    }
+
+    .desktop-shell.calories-mode-active .desktop-right-panel {
+        display: none;
     }
 
     .desktop-panel-card {

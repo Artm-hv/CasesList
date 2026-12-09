@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = 'todo_app';
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 const CHECK_INTERVAL = 30000; // 30 seconds
 
 let checkTimer = null;
@@ -26,6 +26,42 @@ function openDB() {
             }
             if (!db.objectStoreNames.contains('categories')) {
                 db.createObjectStore('categories', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('transactions')) {
+                const txStore = db.createObjectStore('transactions', { keyPath: 'id' });
+                txStore.createIndex('date', 'date', { unique: false });
+                txStore.createIndex('type', 'type', { unique: false });
+                txStore.createIndex('categoryId', 'categoryId', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('finCategories')) {
+                db.createObjectStore('finCategories', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('budgets')) {
+                const bStore = db.createObjectStore('budgets', { keyPath: 'id' });
+                bStore.createIndex('categoryId', 'categoryId', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('savingsGoals')) {
+                db.createObjectStore('savingsGoals', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calEntries')) {
+                const calStore = db.createObjectStore('calEntries', { keyPath: 'id' });
+                calStore.createIndex('date', 'date', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('calCustomFoods')) {
+                db.createObjectStore('calCustomFoods', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calWater')) {
+                db.createObjectStore('calWater', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calActivities')) {
+                const actStore = db.createObjectStore('calActivities', { keyPath: 'id' });
+                actStore.createIndex('date', 'date', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('calBodyLogs')) {
+                db.createObjectStore('calBodyLogs', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('calProfile')) {
+                db.createObjectStore('calProfile', { keyPath: 'id' });
             }
         };
         request.onsuccess = (e) => resolve(e.target.result);
