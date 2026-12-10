@@ -271,6 +271,9 @@ const CaloriesApp = (() => {
 
         selectedDate: formatLocalDate(new Date()),
         collapsedMeals: {},
+        expandedEmptyMeals: {},
+        showExtraMeals: false,
+        sheetRegionOpen: false,
 
         // Loaded from DB
         profile: { ...FALLBACK_PROFILE },
@@ -314,8 +317,10 @@ const CaloriesApp = (() => {
 
         // Stats state
         statsDays: 7,
+        statsTab: 'nutrition',
 
-        // Profile draft preset
+        // Profile state
+        profileTab: 'goals',
         draftPreset: 'balanced'
     };
 
@@ -357,6 +362,8 @@ const CaloriesApp = (() => {
         UI.dateLabel = $('cal-date-label');
         UI.dateInput = $('cal-date-input');
         UI.dateNext = $('cal-date-next');
+        UI.weekStrip = $('cal-week-strip');
+        UI.btnDiaryMore = $('cal-btn-diary-more');
         UI.btnToday = $('cal-btn-today');
         UI.btnCopyDay = $('cal-btn-copy-day');
         UI.btnQuickKcal = $('cal-btn-quick-kcal');
@@ -367,7 +374,9 @@ const CaloriesApp = (() => {
         UI.remainingLabel = $('cal-remaining-label');
         UI.eatenVal = $('cal-eaten-val');
         UI.burnedVal = $('cal-burned-val');
+        UI.heroBurnedLine = $('cal-hero-burned-line');
         UI.goalVal = $('cal-goal-val');
+        UI.btnDayDetails = $('cal-btn-day-details');
         UI.balanceBadge = $('cal-balance-badge');
 
         UI.macroPVal = $('cal-macro-p-val');
@@ -379,13 +388,14 @@ const CaloriesApp = (() => {
         UI.macroFiberVal = $('cal-macro-fiber-val');
         UI.macroFiberBar = $('cal-macro-fiber-bar');
         UI.sugarVal = $('cal-sugar-val');
+        UI.mealBreakdownList = $('cal-meal-breakdown-list');
 
         UI.mealsContainer = $('cal-meals-container');
 
+        UI.waterInfoTrigger = $('cal-water-info-trigger');
         UI.waterVal = $('cal-water-val');
         UI.waterGoal = $('cal-water-goal');
         UI.waterBar = $('cal-water-bar');
-        UI.waterGlasses = $('cal-water-glasses');
         UI.waterMinus = $('cal-water-minus');
         UI.waterPlus250 = $('cal-water-plus-250');
         UI.waterPlus500 = $('cal-water-plus-500');
@@ -397,14 +407,22 @@ const CaloriesApp = (() => {
 
         // Foods View
         UI.foodsSearch = $('cal-foods-search');
+        UI.btnOpenFilters = $('cal-btn-open-filters');
+        UI.filterDot = $('cal-filter-dot');
+        UI.btnOpenCreateMenu = $('cal-btn-open-create-menu');
+        UI.activeFiltersBar = $('cal-active-filters-bar');
         UI.btnOnlineSearch = $('cal-btn-online-search');
+        UI.btnResetFilters = $('cal-btn-reset-filters');
+        UI.btnApplyFilters = $('cal-btn-apply-filters');
         UI.onlineStatus = $('cal-online-status');
         UI.btnNewCustomFood = $('cal-btn-new-custom-food');
         UI.btnNewRecipe = $('cal-btn-new-recipe');
-        UI.foodCatsScroll = $('cal-food-cats-scroll');
+        UI.foodCatSelect = $('cal-food-cat-select');
         UI.foodsList = $('cal-foods-list');
 
         // Stats View
+        UI.statsPanelNutrition = $('cal-stats-panel-nutrition');
+        UI.statsPanelBody = $('cal-stats-panel-body');
         UI.statAvgKcal = $('cal-stat-avg-kcal');
         UI.statStreak = $('cal-stat-streak');
         UI.statAvgProtein = $('cal-stat-avg-protein');
@@ -427,6 +445,11 @@ const CaloriesApp = (() => {
         UI.insightsList = $('cal-insights-list');
 
         // Profile View
+        UI.profilePanelGoals = $('cal-profile-panel-goals');
+        UI.profilePanelCalc = $('cal-profile-panel-calc');
+        UI.profilePanelSettings = $('cal-profile-panel-settings');
+        UI.profSumKcalVal = $('cal-prof-sum-kcal-val');
+        UI.profSumMacrosText = $('cal-prof-sum-macros-text');
         UI.profileForm = $('cal-profile-form');
         UI.profSex = $('cal-prof-sex');
         UI.profAge = $('cal-prof-age');
@@ -465,10 +488,21 @@ const CaloriesApp = (() => {
         UI.closeAddFoodSheet = $('cal-close-add-food-sheet');
         UI.addMealSelect = $('cal-add-meal-select');
         UI.sheetFoodSearch = $('cal-sheet-food-search');
+        UI.sheetBtnRegionToggle = $('cal-sheet-btn-region-toggle');
+        UI.sheetRegionDrawer = $('cal-sheet-region-drawer');
         UI.sheetOnlineBtn = $('cal-sheet-online-btn');
         UI.sheetBtnNewCustom = $('cal-sheet-btn-new-custom');
         UI.sheetFoodTabs = $('cal-sheet-food-tabs');
         UI.sheetFoodList = $('cal-sheet-food-list');
+
+        UI.diaryActionsSheet = $('cal-diary-actions-sheet');
+        UI.closeDiaryActionsSheet = $('cal-close-diary-actions-sheet');
+        UI.dayDetailsSheet = $('cal-day-details-sheet');
+        UI.closeDayDetailsSheet = $('cal-close-day-details-sheet');
+        UI.foodsFilterSheet = $('cal-foods-filter-sheet');
+        UI.closeFoodsFilterSheet = $('cal-close-foods-filter-sheet');
+        UI.createMenuSheet = $('cal-create-menu-sheet');
+        UI.closeCreateMenuSheet = $('cal-close-create-menu-sheet');
 
         UI.foodDetailSheet = $('cal-food-detail-sheet');
         UI.closeFoodDetailSheet = $('cal-close-food-detail-sheet');
@@ -853,9 +887,10 @@ const CaloriesApp = (() => {
     // ================= POPULATE SELECTS =================
     const populateSelects = () => {
         const meals = getMealsList();
-        const mealOptionsHtml = meals.map(m =>
-            `<option value="${escapeHTML(m.id)}">${escapeHTML(m.emoji)} ${escapeHTML(m.name)}</option>`
-        ).join('');
+        const mealOptionsHtml = meals.map(m => {
+            const label = m.id === 'snack1' ? 'Перекус' : m.name;
+            return `<option value="${escapeHTML(m.id)}">${escapeHTML(m.emoji)} ${escapeHTML(label)}</option>`;
+        }).join('');
 
         [UI.addMealSelect, UI.detailMeal, UI.quickMeal].forEach(sel => {
             if (sel && sel.options.length === 0) {
@@ -868,12 +903,18 @@ const CaloriesApp = (() => {
             }
         });
 
-        // Custom food categories
+        // Custom food categories & Catalog category filter select
+        const cats = getCategoriesList();
         if (UI.cfCategory) {
-            const cats = getCategoriesList();
             UI.cfCategory.innerHTML = cats.map(c =>
                 `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji)} ${escapeHTML(c.name)}</option>`
             ).join('') || '<option value="dishes">🍽️ Готові страви</option>';
+        }
+        if (UI.foodCatSelect) {
+            UI.foodCatSelect.innerHTML = `<option value="all">Усі категорії</option>` + cats.map(c =>
+                `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji)} ${escapeHTML(c.name)}</option>`
+            ).join('');
+            UI.foodCatSelect.value = state.foodsCategory || 'all';
         }
 
         // Profile activity levels
@@ -1048,9 +1089,9 @@ const CaloriesApp = (() => {
                 : `Норма: ${round0(state.profile.kcalGoal)} ккал/день`;
         }
 
-        // FAB visibility (hide on profile)
+        // FAB visibility (only on diary so it never obscures food cards or settings)
         if (UI.fabAdd) {
-            UI.fabAdd.style.display = (valid === 'cal-view-profile') ? 'none' : 'flex';
+            UI.fabAdd.style.display = (valid === 'cal-view-diary') ? 'flex' : 'none';
         }
 
         if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
@@ -1095,19 +1136,89 @@ const CaloriesApp = (() => {
         }, { kcal: 0, protein: 0, fat: 0, carbs: 0, fiber: 0, sugar: 0 });
     };
 
+    const renderWeekStrip = (selectedDate) => {
+        if (!UI.weekStrip) return;
+        const todayStr = formatLocalDate(new Date());
+        const sel = parseLocalDate(selectedDate);
+        const dayOfWeek = (sel.getDay() + 6) % 7; // Mon = 0 .. Sun = 6
+        const monday = new Date(sel);
+        monday.setDate(sel.getDate() - dayOfWeek);
+
+        const shortDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+        const baseGoal = Math.max(500, Number(state.profile.kcalGoal) || 2000);
+
+        let html = '';
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            const dStr = formatLocalDate(d);
+            const entries = getDayEntries(dStr);
+            const acts = getDayActivities(dStr);
+            const burned = acts.reduce((s, a) => s + (Number(a.kcal) || 0), 0);
+            const effGoal = baseGoal + (state.profile.addBurnedToGoal ? burned : 0);
+            const eaten = Math.round(sumNutrition(entries).kcal);
+
+            let dotCls = 'empty';
+            if (entries.length > 0 || eaten > 0) {
+                if (eaten > effGoal * 1.08) dotCls = 'over';
+                else if (eaten >= effGoal * 0.85) dotCls = 'good';
+                else dotCls = 'warn';
+            }
+
+            const isSelected = dStr === selectedDate;
+            const isToday = dStr === todayStr;
+            html += `
+                <button type="button" class="cal-week-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" data-week-date="${dStr}">
+                    <span class="cal-week-wd">${shortDays[i]}</span>
+                    <span class="cal-week-num">${d.getDate()}</span>
+                    <span class="cal-week-dot ${dotCls}"></span>
+                </button>
+            `;
+        }
+        UI.weekStrip.innerHTML = html;
+    };
+
+    const renderMealBreakdown = (dayEntries, totalEaten) => {
+        if (!UI.mealBreakdownList) return;
+        const meals = getMealsList();
+        const total = Math.max(0, round0(totalEaten));
+        const activeMeals = meals.filter(m => dayEntries.some(e => e.meal === m.id));
+        if (!activeMeals.length) {
+            UI.mealBreakdownList.innerHTML = '<div class="cal-breakdown-row"><span class="cal-breakdown-left" style="color: var(--text-secondary);">Ще немає прийомів їжі за цей день</span></div>';
+            return;
+        }
+        UI.mealBreakdownList.innerHTML = activeMeals.map(meal => {
+            const mKcal = round0(sumNutrition(dayEntries.filter(e => e.meal === meal.id)).kcal);
+            const pct = total > 0 ? Math.round((mKcal / total) * 100) : 0;
+            return `
+                <div class="cal-breakdown-row">
+                    <div class="cal-breakdown-left">
+                        <span>${escapeHTML(meal.emoji)}</span>
+                        <span>${escapeHTML(meal.id === 'snack1' ? 'Перекус' : meal.name)}</span>
+                    </div>
+                    <div class="cal-breakdown-right">
+                        <span class="cal-breakdown-kcal">${mKcal} ккал</span>
+                        <span class="cal-breakdown-pct">${pct}%</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    };
+
     const renderDiary = () => {
         const dateStr = state.selectedDate;
         const todayStr = formatLocalDate(new Date());
 
-        // Date bar
+        // Date bar & 7-day compliance strip
         if (UI.dateLabel) UI.dateLabel.textContent = formatDateHuman(dateStr);
         if (UI.dateInput) UI.dateInput.value = dateStr;
         if (UI.dateDisplay && state.activeTab === 'cal-view-diary') {
             UI.dateDisplay.textContent = formatDateHuman(dateStr);
         }
         if (UI.btnToday) {
-            UI.btnToday.style.opacity = dateStr === todayStr ? '0.55' : '1';
+            UI.btnToday.style.display = dateStr === todayStr ? 'none' : 'flex';
         }
+        renderWeekStrip(dateStr);
 
         const dayEntries = getDayEntries(dateStr);
         const dayActs = getDayActivities(dateStr);
@@ -1151,13 +1262,16 @@ const CaloriesApp = (() => {
             UI.remainingVal.textContent = isOver ? `+${Math.abs(remaining)}` : `${remaining}`;
         }
         if (UI.remainingLabel) {
-            UI.remainingLabel.textContent = isOver ? 'ккал перевищення' : 'ккал залишилось';
+            UI.remainingLabel.textContent = isOver ? 'перевищення' : 'залишилось';
         }
         if (UI.eatenVal) UI.eatenVal.textContent = `${eatenKcal}`;
         if (UI.burnedVal) UI.burnedVal.textContent = `${burnedKcal}`;
+        if (UI.heroBurnedLine) {
+            UI.heroBurnedLine.style.display = burnedKcal > 0 ? 'block' : 'none';
+        }
         if (UI.goalVal) UI.goalVal.textContent = `${effectiveGoal}`;
 
-        // Traffic-light balance badge
+        // Traffic-light balance badge (shown inside Day Details sheet)
         if (UI.balanceBadge) {
             UI.balanceBadge.classList.remove('good', 'warn', 'over');
             const ratio = effectiveGoal > 0 ? eatenKcal / effectiveGoal : 0;
@@ -1199,6 +1313,7 @@ const CaloriesApp = (() => {
         setMacro(UI.macroCVal, UI.macroCBar, totals.carbs, cGoal);
         setMacro(UI.macroFiberVal, UI.macroFiberBar, totals.fiber, fibGoal);
         if (UI.sugarVal) UI.sugarVal.textContent = `${round1(totals.sugar)} г`;
+        renderMealBreakdown(dayEntries, eatenKcal);
 
         // Meals Accordion
         renderMealsAccordion(dateStr, dayEntries);
@@ -1210,28 +1325,60 @@ const CaloriesApp = (() => {
         renderActivitiesCard(dateStr, dayActs, burnedKcal);
     };
 
+    const formatEntrySub = (entry) => {
+        if (entry.isQuick) return 'Швидкий запис';
+        const g = round0(entry.grams);
+        const lbl = (entry.servingLabel || '').trim();
+        if (!lbl || lbl === `${g} г`) return g ? `${g} г` : '100 г';
+        return g ? `${lbl} · ${g} г` : lbl;
+    };
+
     const renderMealsAccordion = (dateStr, dayEntries) => {
         if (!UI.mealsContainer) return;
-        const meals = getMealsList();
+        const allMeals = getMealsList();
+        const byId = new Map(allMeals.map(m => [m.id, m]));
+        const primaryIds = ['breakfast', 'lunch', 'dinner', 'snack1'];
+        const extraIds = ['snack2', 'late'];
+
+        const ordered = [];
+        primaryIds.forEach(id => {
+            const m = byId.get(id);
+            if (m) ordered.push(m);
+        });
+        extraIds.forEach(id => {
+            const m = byId.get(id);
+            if (!m) return;
+            if (state.showExtraMeals || dayEntries.some(e => e.meal === m.id)) {
+                ordered.push(m);
+            }
+        });
+        // Include any unforeseen meal IDs cleanly
+        allMeals.forEach(m => {
+            if (!primaryIds.includes(m.id) && !extraIds.includes(m.id)) ordered.push(m);
+        });
+
         const yesterdayStr = shiftDateStr(dateStr, -1);
         const yesterdayEntries = getDayEntries(yesterdayStr);
 
-        UI.mealsContainer.innerHTML = meals.map(meal => {
+        const mealsHtml = ordered.map(meal => {
             const items = dayEntries.filter(e => e.meal === meal.id);
+            const hasItems = items.length > 0;
             const sum = sumNutrition(items);
             const yCount = yesterdayEntries.filter(e => e.meal === meal.id).length;
-            const collapsed = !!state.collapsedMeals[meal.id];
+            const collapsed = hasItems
+                ? !!state.collapsedMeals[meal.id]
+                : !state.expandedEmptyMeals[meal.id];
+            const displayName = meal.id === 'snack1' ? 'Перекус' : meal.name;
 
-            const rowsHtml = items.length
+            const rowsHtml = hasItems
                 ? items.map(entry => `
                     <div class="cal-entry-row" data-entry-id="${escapeHTML(entry.id)}">
                         <div class="cal-entry-main">
                             <div class="cal-entry-name">${escapeHTML(entry.emoji || '🍽️')} ${escapeHTML(entry.name)}</div>
-                            <div class="cal-entry-sub">${escapeHTML(entry.servingLabel || `${round0(entry.grams)} г`)}${entry.grams && !entry.isQuick ? ` · ${round0(entry.grams)} г` : ''}</div>
+                            <div class="cal-entry-sub">${escapeHTML(formatEntrySub(entry))}</div>
                         </div>
                         <div class="cal-entry-right">
                             <div class="cal-entry-kcal">${round0(entry.kcal)} ккал</div>
-                            <div class="cal-entry-macros">Б ${round1(entry.protein)} · Ж ${round1(entry.fat)} · В ${round1(entry.carbs)}</div>
                         </div>
                         <button type="button" class="cal-entry-del-btn" data-del-entry="${escapeHTML(entry.id)}" title="Видалити" aria-label="Видалити">×</button>
                     </div>
@@ -1242,21 +1389,20 @@ const CaloriesApp = (() => {
                    </div>`;
 
             return `
-                <div class="cal-meal-card ${collapsed ? 'collapsed' : ''}" data-meal-id="${escapeHTML(meal.id)}">
+                <div class="cal-meal-card ${hasItems ? 'has-items' : 'is-empty'} ${collapsed ? 'collapsed' : ''}" data-meal-id="${escapeHTML(meal.id)}">
                     <div class="cal-meal-header" data-toggle-meal="${escapeHTML(meal.id)}">
                         <div class="cal-meal-title-row">
                             <span class="cal-meal-emoji">${escapeHTML(meal.emoji)}</span>
                             <div class="cal-meal-info">
-                                <div class="cal-meal-name">${escapeHTML(meal.name)}</div>
+                                <div class="cal-meal-name">${escapeHTML(displayName)}</div>
                                 <div class="cal-meal-meta">
                                     <strong>${round0(sum.kcal)} ккал</strong>
-                                    ${items.length ? ` · Б ${round1(sum.protein)} · Ж ${round1(sum.fat)} · В ${round1(sum.carbs)}` : ` · ~${meal.recommendedPct || 15}% норми`}
+                                    ${hasItems ? ` · Б ${round1(sum.protein)} · Ж ${round1(sum.fat)} · В ${round1(sum.carbs)}` : ''}
                                 </div>
                             </div>
                         </div>
                         <div class="cal-meal-header-actions">
-                            ${yCount > 0 && items.length > 0 ? `<button type="button" class="cal-meal-copy-btn" data-copy-meal="${escapeHTML(meal.id)}" title="Скопіювати з вчора">📋</button>` : ''}
-                            <button type="button" class="cal-meal-add-btn" data-add-meal="${escapeHTML(meal.id)}" title="Додати у ${escapeHTML(meal.name)}" aria-label="Додати">+</button>
+                            <button type="button" class="cal-meal-add-btn" data-add-meal="${escapeHTML(meal.id)}" title="Додати у ${escapeHTML(displayName)}" aria-label="Додати">+</button>
                         </div>
                     </div>
                     <div class="cal-meal-body">
@@ -1265,6 +1411,13 @@ const CaloriesApp = (() => {
                 </div>
             `;
         }).join('');
+
+        const moreBtnHtml = `
+            <button type="button" class="cal-meals-more-btn" data-toggle-extra-meals="1">
+                ${state.showExtraMeals ? 'Сховати додаткові прийоми' : '+ Ще прийоми (Полуденок, Пізня вечеря)'}
+            </button>
+        `;
+        UI.mealsContainer.innerHTML = mealsHtml + moreBtnHtml;
     };
 
     const renderWaterTracker = (dateStr) => {
@@ -1275,18 +1428,6 @@ const CaloriesApp = (() => {
         if (UI.waterVal) UI.waterVal.textContent = `${ml}`;
         if (UI.waterGoal) UI.waterGoal.textContent = `${goal}`;
         if (UI.waterBar) UI.waterBar.style.width = `${pct}%`;
-
-        if (UI.waterGlasses) {
-            const glassSize = 250;
-            const totalGlasses = Math.max(8, Math.min(14, Math.ceil(goal / glassSize)));
-            const filledCount = Math.floor(ml / glassSize);
-            let html = '';
-            for (let i = 1; i <= totalGlasses; i++) {
-                const isFilled = i <= filledCount;
-                html += `<button type="button" class="cal-glass-btn ${isFilled ? 'filled' : ''}" data-glass-idx="${i}" title="${i * glassSize} мл" aria-label="${i * glassSize} мл">💧</button>`;
-            }
-            UI.waterGlasses.innerHTML = html;
-        }
     };
 
     const updateWater = async (newMl) => {
@@ -1309,7 +1450,7 @@ const CaloriesApp = (() => {
         if (!UI.activitiesList) return;
 
         if (!dayActs.length) {
-            UI.activitiesList.innerHTML = '<div class="cal-meal-empty">Немає записаної активності за цей день</div>';
+            UI.activitiesList.innerHTML = '';
             return;
         }
 
@@ -1382,29 +1523,105 @@ const CaloriesApp = (() => {
         `;
     };
 
+    const renderOnlineSearchCTA = (query, context) => {
+        const q = (query || '').trim();
+        if (q.length < 2) return '';
+        return `
+            <div class="cal-inline-search-footer">
+                <button type="button" class="cal-inline-search-btn" data-online-search-inline="${escapeHTML(context)}">
+                    🌐 Знайти «${escapeHTML(q)}» в Open Food Facts
+                </button>
+            </div>
+        `;
+    };
+
+    const runOnlineSearch = async (context = 'catalog') => {
+        const isSheet = context === 'sheet';
+        const q = (isSheet ? (UI.sheetFoodSearch?.value || state.sheetQuery) : (UI.foodsSearch?.value || state.foodsQuery)).trim();
+        if (!q) {
+            const msg = 'Введіть назву продукту або штрих-код для пошуку в Open Food Facts';
+            if (!isSheet && UI.onlineStatus) {
+                UI.onlineStatus.textContent = msg;
+                UI.onlineStatus.style.display = 'block';
+            } else {
+                showToast(msg);
+            }
+            return;
+        }
+
+        if (isSheet) {
+            state.onlineLoadingSheet = true;
+            state.sheetTab = 'all';
+            updateSheetFoodTabsUI();
+            renderAddFoodSheetList();
+            const { items, error } = await searchOnlineFoods(q, state.sheetFoodRegion);
+            state.onlineLoadingSheet = false;
+            state.onlineFoodsSheet = items;
+            if (error) showToast(error);
+            else if (!items.length) showToast('В Open Food Facts нічого не знайдено');
+            renderAddFoodSheetList();
+            return;
+        }
+
+        state.onlineLoadingCatalog = true;
+        if (UI.onlineStatus) {
+            UI.onlineStatus.style.display = 'block';
+            UI.onlineStatus.textContent = '🔍 Шукаємо в Open Food Facts...';
+        }
+        const { items, error } = await searchOnlineFoods(q, state.foodRegion);
+        state.onlineLoadingCatalog = false;
+        state.onlineFoodsCatalog = items;
+        state.foodsTab = 'all';
+        state.foodsCategory = 'all';
+        if (UI.onlineStatus) {
+            UI.onlineStatus.style.display = 'block';
+            UI.onlineStatus.textContent = error
+                ? `⚠️ ${error}`
+                : (items.length ? `🌐 Знайдено онлайн: ${items.length}` : 'Онлайн нічого не знайдено');
+        }
+        renderFoodsView();
+    };
+
     const renderFoodsView = () => {
-        // Region pills active state
+        // Region pills inside Filter Sheet
         document.querySelectorAll('.cal-region-pill[data-region]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-region') === state.foodRegion);
         });
 
-        // Tabs active state
+        // Underline Tabs active state
         document.querySelectorAll('.cal-foods-tab[data-food-tab]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-food-tab') === state.foodsTab);
         });
 
-        // Categories pills
-        if (UI.foodCatsScroll) {
-            const showCats = state.foodsTab === 'all';
-            UI.foodCatsScroll.style.display = showCats ? 'flex' : 'none';
-            if (showCats) {
-                const cats = [{ id: 'all', name: 'Усі', emoji: '✨' }, ...getCategoriesList()];
-                UI.foodCatsScroll.innerHTML = cats.map(c => `
-                    <button type="button" class="cal-cat-pill ${state.foodsCategory === c.id ? 'active' : ''}" data-cat-id="${escapeHTML(c.id)}">
-                        ${escapeHTML(c.emoji)} ${escapeHTML(c.name)}
-                    </button>
-                `).join('');
+        // Category select filter
+        if (UI.foodCatSelect) {
+            UI.foodCatSelect.value = state.foodsCategory || 'all';
+        }
+
+        // Filter indicator dot & active removable chips
+        const hasRegionFilter = state.foodRegion && state.foodRegion !== 'all';
+        const hasCatFilter = state.foodsTab === 'all' && state.foodsCategory && state.foodsCategory !== 'all';
+        const hasFilter = hasRegionFilter || hasCatFilter;
+
+        if (UI.filterDot) UI.filterDot.style.display = hasFilter ? 'block' : 'none';
+        if (UI.btnOpenFilters) UI.btnOpenFilters.classList.toggle('active', hasFilter);
+
+        if (UI.activeFiltersBar) {
+            const chips = [];
+            if (hasRegionFilter) {
+                const regLabel = state.foodRegion === 'pl' ? '🇵🇱 Польща' : '🇺🇦 Україна';
+                chips.push(`<button type="button" class="cal-active-chip" data-clear-filter="region">${regLabel} ×</button>`);
             }
+            if (hasCatFilter) {
+                const catObj = getCategoriesList().find(c => c.id === state.foodsCategory);
+                const catLabel = catObj ? `${catObj.emoji} ${catObj.name}` : state.foodsCategory;
+                chips.push(`<button type="button" class="cal-active-chip" data-clear-filter="category">${escapeHTML(catLabel)} ×</button>`);
+            }
+            UI.activeFiltersBar.innerHTML = chips.join('');
+        }
+
+        if (UI.onlineStatus) {
+            UI.onlineStatus.style.display = UI.onlineStatus.textContent.trim() ? 'block' : 'none';
         }
 
         // Food items
@@ -1418,9 +1635,11 @@ const CaloriesApp = (() => {
         });
 
         const hasQuery = state.foodsQuery.trim().length > 0;
+        const onlineCta = renderOnlineSearchCTA(state.foodsQuery, 'catalog');
         if (!list.length) {
             UI.foodsList.innerHTML = `
-                <div class="cal-empty-state">Нічого не знайдено. Спробуйте інший запит, «🌐 PL / Світ» або створіть власний продукт.</div>
+                <div class="cal-empty-state">Нічого не знайдено. Змініть фільтр, пошукайте онлайн або додайте власний продукт.</div>
+                ${onlineCta}
                 ${renderCreateCustomCTA(state.foodsQuery, 'catalog')}
             `;
             return;
@@ -1428,18 +1647,19 @@ const CaloriesApp = (() => {
 
         const shown = list.slice(0, 120);
         const ctaHtml = (hasQuery && list.length < 5) ? renderCreateCustomCTA(state.foodsQuery, 'catalog') : '';
-        UI.foodsList.innerHTML = shown.map(food => renderFoodCardHTML(food, 'catalog')).join('') + ctaHtml;
+        UI.foodsList.innerHTML = shown.map(food => renderFoodCardHTML(food, 'catalog')).join('') + onlineCta + ctaHtml;
     };
 
     const renderFoodCardHTML = (food, context = 'catalog') => {
-        const fav = isFavorite(food.id);
-        const badges = [];
-        if (food.region === 'pl') badges.push('<span class="cal-food-badge cal-region-badge">🇵🇱 PL</span>');
-        if (food.brand) badges.push(`<span class="cal-food-badge cal-brand-badge">${escapeHTML(food.brand)}</span>`);
-        if (food.isRecipe) badges.push('<span class="cal-food-badge recipe">🍳 Страва</span>');
-        else if (food.isCustom) badges.push('<span class="cal-food-badge custom">👤 Свій</span>');
-        if (food.isOnline) badges.push('<span class="cal-food-badge online">🌐 OFF</span>');
-        if (food.gi != null && food.gi > 0) badges.push(`<span class="cal-food-badge gi">ГІ ${round0(food.gi)}</span>`);
+        let inlineTag = '';
+        if (food.isRecipe) inlineTag = '<span class="cal-food-tag recipe">Страва</span>';
+        else if (food.isCustom) inlineTag = '<span class="cal-food-tag">Свій</span>';
+        else if (food.isOnline) inlineTag = '<span class="cal-food-tag online">OFF</span>';
+
+        const metaParts = [];
+        if (food.brand) metaParts.push(escapeHTML(food.brand));
+        if (food.region === 'pl') metaParts.push('PL');
+        metaParts.push('на 100 г');
 
         const editBtn = (context === 'catalog' && food.isCustom)
             ? `<button type="button" class="cal-food-edit-btn" data-edit-food="${escapeHTML(food.id)}" title="Редагувати">✏️</button>`
@@ -1452,19 +1672,20 @@ const CaloriesApp = (() => {
             <div class="cal-food-item" data-food-id="${escapeHTML(food.id)}" data-context="${context}">
                 <div class="cal-food-emoji">${escapeHTML(food.emoji || '🍽️')}</div>
                 <div class="cal-food-info">
-                    <div class="cal-food-name">${escapeHTML(food.name)}</div>
-                    ${badges.length ? `<div class="cal-food-badges">${badges.join('')}</div>` : ''}
-                    <div class="cal-food-macros-line">Б ${round1(food.protein)} · Ж ${round1(food.fat)} · В ${round1(food.carbs)}${food.fiber ? ` · Кл ${round1(food.fiber)}` : ''}</div>
+                    <div class="cal-food-title-row">
+                        <div class="cal-food-name">${escapeHTML(food.name)}</div>
+                        ${inlineTag}
+                    </div>
+                    <div class="cal-food-meta-line">${metaParts.join(' · ')}</div>
                 </div>
                 <div class="cal-food-kcal-col">
                     <span class="cal-food-kcal-val">${round0(food.kcal)}</span>
-                    <span class="cal-food-kcal-unit">ккал/100г</span>
+                    <span class="cal-food-kcal-unit">ккал</span>
                 </div>
                 <div class="cal-food-actions">
                     ${saveOnlineBtn}
                     ${editBtn}
-                    ${!food.isOnline ? `<button type="button" class="cal-fav-btn ${fav ? 'active' : ''}" data-fav-id="${escapeHTML(food.id)}" title="Улюблене">${fav ? '★' : '☆'}</button>` : ''}
-                    <button type="button" class="cal-quick-add-btn" data-log-food="${escapeHTML(food.id)}" title="Додати в щоденник">+</button>
+                    <button type="button" class="cal-quick-add-btn" data-log-food="${escapeHTML(food.id)}" title="Додати">+</button>
                 </div>
             </div>
         `;
@@ -1511,7 +1732,11 @@ const CaloriesApp = (() => {
         UI.customFoodSheet,
         UI.recipeSheet,
         UI.activitySheet,
-        UI.weightSheet
+        UI.weightSheet,
+        UI.diaryActionsSheet,
+        UI.dayDetailsSheet,
+        UI.foodsFilterSheet,
+        UI.createMenuSheet
     ];
 
     const openSheet = (sheetEl) => {
@@ -1535,6 +1760,7 @@ const CaloriesApp = (() => {
         state.sheetMeal = mealId || getDefaultMealByTime();
         state.sheetQuery = '';
         state.sheetTab = 'all';
+        state.sheetRegionOpen = false;
         state.onlineFoodsSheet = [];
 
         if (UI.addMealSelect) UI.addMealSelect.value = state.sheetMeal;
@@ -1561,6 +1787,14 @@ const CaloriesApp = (() => {
         document.querySelectorAll('.cal-sheet-region-pill[data-sheet-region]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-sheet-region') === state.sheetFoodRegion);
         });
+        if (UI.sheetBtnRegionToggle) {
+            const labels = { all: 'Всі', ua: '🇺🇦', pl: '🇵🇱' };
+            UI.sheetBtnRegionToggle.textContent = labels[state.sheetFoodRegion] || 'Всі';
+            UI.sheetBtnRegionToggle.classList.toggle('active', state.sheetRegionOpen || state.sheetFoodRegion !== 'all');
+        }
+        if (UI.sheetRegionDrawer) {
+            UI.sheetRegionDrawer.style.display = state.sheetRegionOpen ? 'flex' : 'none';
+        }
     };
 
     const renderAddFoodSheetList = () => {
@@ -1578,16 +1812,18 @@ const CaloriesApp = (() => {
         });
 
         const hasQuery = state.sheetQuery.trim().length > 0;
+        const onlineCta = renderOnlineSearchCTA(state.sheetQuery, 'sheet');
         if (!list.length) {
             UI.sheetFoodList.innerHTML = `
-                <div class="cal-empty-state">Продуктів не знайдено. Натисніть 🌐 для пошуку онлайн або створіть свій продукт.</div>
+                <div class="cal-empty-state">Продуктів не знайдено. Пошукайте в Open Food Facts або додайте свій продукт.</div>
+                ${onlineCta}
                 ${renderCreateCustomCTA(state.sheetQuery, 'sheet')}
             `;
             return;
         }
 
         const ctaHtml = (hasQuery && list.length < 5) ? renderCreateCustomCTA(state.sheetQuery, 'sheet') : '';
-        UI.sheetFoodList.innerHTML = list.slice(0, 80).map(food => renderFoodCardHTML(food, 'sheet')).join('') + ctaHtml;
+        UI.sheetFoodList.innerHTML = list.slice(0, 80).map(food => renderFoodCardHTML(food, 'sheet')).join('') + onlineCta + ctaHtml;
     };
 
     // ================= FOOD DETAIL / LOG / EDIT SHEET =================
@@ -2279,7 +2515,36 @@ const CaloriesApp = (() => {
         }
     };
 
+    const switchStatsSubtab = (tab) => {
+        state.statsTab = tab === 'body' ? 'body' : 'nutrition';
+        document.querySelectorAll('#cal-stats-subtabs .cal-subtab[data-stats-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-stats-tab') === state.statsTab);
+        });
+        if (UI.statsPanelNutrition) {
+            UI.statsPanelNutrition.style.display = state.statsTab === 'nutrition' ? 'flex' : 'none';
+        }
+        if (UI.statsPanelBody) {
+            UI.statsPanelBody.style.display = state.statsTab === 'body' ? 'flex' : 'none';
+        }
+        if (state.statsTab === 'body') {
+            renderWeightSection();
+        } else {
+            renderStatsView();
+        }
+    };
+
     const renderStatsView = () => {
+        // Sub-tabs state sync
+        document.querySelectorAll('#cal-stats-subtabs .cal-subtab[data-stats-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-stats-tab') === state.statsTab);
+        });
+        if (UI.statsPanelNutrition) {
+            UI.statsPanelNutrition.style.display = state.statsTab === 'nutrition' ? 'flex' : 'none';
+        }
+        if (UI.statsPanelBody) {
+            UI.statsPanelBody.style.display = state.statsTab === 'body' ? 'flex' : 'none';
+        }
+
         // Period pills
         document.querySelectorAll('.cal-stats-period-pill[data-days]').forEach(btn => {
             btn.classList.toggle('active', Number(btn.getAttribute('data-days')) === state.statsDays);
@@ -2326,11 +2591,14 @@ const CaloriesApp = (() => {
         if (UI.statAvgProtein) UI.statAvgProtein.textContent = `${avgProtein} г`;
         if (UI.statAvgWater) UI.statAvgWater.textContent = `${(avgWater / 1000).toFixed(1)} л`;
 
-        renderKcalChart(dailyStats, goalKcal);
-        renderMacroChart(loggedDays);
-        renderComplianceHeatmap(goalKcal);
-        renderWeightSection();
-        renderInsights(dailyStats, loggedDays, goalKcal, streak, avgKcal, avgProtein, avgWater);
+        if (state.statsTab === 'nutrition') {
+            renderKcalChart(dailyStats, goalKcal);
+            renderMacroChart(loggedDays);
+            renderComplianceHeatmap(goalKcal);
+            renderInsights(dailyStats, loggedDays, goalKcal, streak, avgKcal, avgProtein, avgWater);
+        } else {
+            renderWeightSection();
+        }
     };
 
     const renderKcalChart = (dailyStats, goalKcal) => {
@@ -2726,10 +2994,35 @@ const CaloriesApp = (() => {
         if (UI.goalCInput) UI.goalCInput.value = String(Math.round((kcal * p.cPct) / 400));
     };
 
+    const switchProfileSubtab = (tab) => {
+        const valid = ['goals', 'calc', 'settings'].includes(tab) ? tab : 'goals';
+        state.profileTab = valid;
+        document.querySelectorAll('#cal-profile-subtabs .cal-subtab[data-profile-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-profile-tab') === valid);
+        });
+        if (UI.profilePanelGoals) UI.profilePanelGoals.style.display = valid === 'goals' ? 'flex' : 'none';
+        if (UI.profilePanelCalc) UI.profilePanelCalc.style.display = valid === 'calc' ? 'flex' : 'none';
+        if (UI.profilePanelSettings) UI.profilePanelSettings.style.display = valid === 'settings' ? 'flex' : 'none';
+    };
+
+    const updateProfileSummaryBanner = (kcal, p, f, c, water) => {
+        if (UI.profSumKcalVal) UI.profSumKcalVal.textContent = String(round0(kcal));
+        if (UI.profSumMacrosText) {
+            UI.profSumMacrosText.textContent = `Б ${round0(p)} г · Ж ${round0(f)} г · В ${round0(c)} г · Вода ${round0(water)} мл`;
+        }
+    };
+
     const renderProfileView = () => {
         populateSelects();
         const p = state.profile;
         state.draftPreset = p.macroPreset || 'balanced';
+
+        document.querySelectorAll('#cal-profile-subtabs .cal-subtab[data-profile-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-profile-tab') === state.profileTab);
+        });
+        if (UI.profilePanelGoals) UI.profilePanelGoals.style.display = state.profileTab === 'goals' ? 'flex' : 'none';
+        if (UI.profilePanelCalc) UI.profilePanelCalc.style.display = state.profileTab === 'calc' ? 'flex' : 'none';
+        if (UI.profilePanelSettings) UI.profilePanelSettings.style.display = state.profileTab === 'settings' ? 'flex' : 'none';
 
         if (UI.profSex) UI.profSex.value = p.sex || 'male';
         if (UI.profAge) UI.profAge.value = String(p.age || 25);
@@ -2747,6 +3040,14 @@ const CaloriesApp = (() => {
         if (UI.goalFiberInput) UI.goalFiberInput.value = String(round0(p.fiberGoal || 30));
         if (UI.goalWaterInput) UI.goalWaterInput.value = String(round0(p.waterGoal || 2500));
         if (UI.toggleAddBurned) UI.toggleAddBurned.checked = p.addBurnedToGoal !== false;
+
+        updateProfileSummaryBanner(
+            p.kcalGoal || 2450,
+            p.proteinGoal || 184,
+            p.fatGoal || 82,
+            p.carbsGoal || 245,
+            p.waterGoal || 2500
+        );
 
         document.querySelectorAll('.cal-preset-pill[data-preset]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-preset') === state.draftPreset);
@@ -2776,6 +3077,13 @@ const CaloriesApp = (() => {
         };
 
         await saveProfileToDB();
+        updateProfileSummaryBanner(
+            state.profile.kcalGoal,
+            state.profile.proteinGoal,
+            state.profile.fatGoal,
+            state.profile.carbsGoal,
+            state.profile.waterGoal
+        );
         vibrate(25);
         showToast('Профіль і денні цілі збережено!');
         if (UI.dateDisplay && state.activeTab === 'cal-view-profile') {
@@ -2929,15 +3237,45 @@ const CaloriesApp = (() => {
                 });
             }
         }
+        if (UI.weekStrip) {
+            UI.weekStrip.addEventListener('click', (e) => {
+                const dayBtn = e.target.closest('.cal-week-day[data-week-date]');
+                if (!dayBtn) return;
+                const dStr = dayBtn.getAttribute('data-week-date');
+                if (dStr && dStr !== state.selectedDate) {
+                    vibrate(10);
+                    state.selectedDate = dStr;
+                    renderDiary();
+                }
+            });
+        }
+        if (UI.btnDiaryMore) {
+            UI.btnDiaryMore.addEventListener('click', () => {
+                vibrate(10);
+                openSheet(UI.diaryActionsSheet);
+            });
+        }
+        if (UI.closeDiaryActionsSheet) UI.closeDiaryActionsSheet.addEventListener('click', closeAllSheets);
+        if (UI.btnDayDetails) {
+            UI.btnDayDetails.addEventListener('click', () => {
+                vibrate(10);
+                openSheet(UI.dayDetailsSheet);
+            });
+        }
+        if (UI.closeDayDetailsSheet) UI.closeDayDetailsSheet.addEventListener('click', closeAllSheets);
         if (UI.btnToday) {
             UI.btnToday.addEventListener('click', () => {
                 vibrate(10);
                 state.selectedDate = formatLocalDate(new Date());
+                closeAllSheets();
                 renderDiary();
             });
         }
         if (UI.btnCopyDay) {
-            UI.btnCopyDay.addEventListener('click', () => copyFromYesterday(null));
+            UI.btnCopyDay.addEventListener('click', () => {
+                closeAllSheets();
+                copyFromYesterday(null);
+            });
         }
         if (UI.btnQuickKcal) {
             UI.btnQuickKcal.addEventListener('click', () => openQuickKcalSheet());
@@ -2946,6 +3284,13 @@ const CaloriesApp = (() => {
         // ---- Diary Meals Delegated Events ----
         if (UI.mealsContainer) {
             UI.mealsContainer.addEventListener('click', (e) => {
+                const moreBtn = e.target.closest('[data-toggle-extra-meals]');
+                if (moreBtn) {
+                    vibrate(10);
+                    state.showExtraMeals = !state.showExtraMeals;
+                    renderMealsAccordion(state.selectedDate, getDayEntries(state.selectedDate));
+                    return;
+                }
                 const addBtn = e.target.closest('[data-add-meal]');
                 if (addBtn) {
                     e.stopPropagation();
@@ -2988,46 +3333,51 @@ const CaloriesApp = (() => {
                 const header = e.target.closest('[data-toggle-meal]');
                 if (header) {
                     const mId = header.getAttribute('data-toggle-meal');
-                    state.collapsedMeals[mId] = !state.collapsedMeals[mId];
                     const card = header.closest('.cal-meal-card');
-                    if (card) card.classList.toggle('collapsed', !!state.collapsedMeals[mId]);
+                    if (card && card.classList.contains('is-empty')) {
+                        state.expandedEmptyMeals[mId] = !state.expandedEmptyMeals[mId];
+                        card.classList.toggle('collapsed', !state.expandedEmptyMeals[mId]);
+                    } else {
+                        state.collapsedMeals[mId] = !state.collapsedMeals[mId];
+                        if (card) card.classList.toggle('collapsed', !!state.collapsedMeals[mId]);
+                    }
                 }
             });
         }
 
         // ---- Diary Water Events ----
+        const promptCustomWater = () => {
+            const current = getDayWater(state.selectedDate);
+            const val = prompt('Введіть кількість води (мл), наприклад +300 або точне значення 1800:', '+300');
+            if (val === null) return;
+            const trimmed = val.trim();
+            if (trimmed.startsWith('+')) {
+                const delta = parseInt(trimmed.slice(1), 10);
+                if (Number.isFinite(delta)) updateWater(current + delta);
+            } else if (trimmed.startsWith('-')) {
+                const delta = parseInt(trimmed.slice(1), 10);
+                if (Number.isFinite(delta)) updateWater(current - delta);
+            } else {
+                const exact = parseInt(trimmed, 10);
+                if (Number.isFinite(exact)) updateWater(exact);
+            }
+        };
         if (UI.waterMinus) UI.waterMinus.addEventListener('click', () => updateWater(getDayWater(state.selectedDate) - 250));
         if (UI.waterPlus250) UI.waterPlus250.addEventListener('click', () => updateWater(getDayWater(state.selectedDate) + 250));
-        if (UI.waterPlus500) UI.waterPlus500.addEventListener('click', () => updateWater(getDayWater(state.selectedDate) + 500));
-        if (UI.waterCustomBtn) {
-            UI.waterCustomBtn.addEventListener('click', () => {
-                const current = getDayWater(state.selectedDate);
-                const val = prompt('Введіть кількість води (мл), наприклад +300 або точне значення 1800:', '+300');
-                if (val === null) return;
-                const trimmed = val.trim();
-                if (trimmed.startsWith('+')) {
-                    const delta = parseInt(trimmed.slice(1), 10);
-                    if (Number.isFinite(delta)) updateWater(current + delta);
-                } else if (trimmed.startsWith('-')) {
-                    const delta = parseInt(trimmed.slice(1), 10);
-                    if (Number.isFinite(delta)) updateWater(current - delta);
-                } else {
-                    const exact = parseInt(trimmed, 10);
-                    if (Number.isFinite(exact)) updateWater(exact);
-                }
+        if (UI.waterPlus500) {
+            UI.waterPlus500.addEventListener('click', () => {
+                closeAllSheets();
+                updateWater(getDayWater(state.selectedDate) + 500);
             });
         }
-        if (UI.waterGlasses) {
-            UI.waterGlasses.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-glass-idx]');
-                if (!btn) return;
-                const idx = parseInt(btn.getAttribute('data-glass-idx'), 10);
-                if (!Number.isFinite(idx)) return;
-                const current = getDayWater(state.selectedDate);
-                const targetMl = idx * 250;
-                // Clicking the last filled glass toggles it off
-                updateWater(current === targetMl ? targetMl - 250 : targetMl);
+        if (UI.waterCustomBtn) {
+            UI.waterCustomBtn.addEventListener('click', () => {
+                closeAllSheets();
+                promptCustomWater();
             });
+        }
+        if (UI.waterInfoTrigger) {
+            UI.waterInfoTrigger.addEventListener('click', promptCustomWater);
         }
 
         // ---- Diary Activity Events ----
@@ -3047,31 +3397,55 @@ const CaloriesApp = (() => {
                 state.foodsQuery = UI.foodsSearch.value;
                 if (!state.foodsQuery.trim()) {
                     state.onlineFoodsCatalog = [];
-                    if (UI.onlineStatus) UI.onlineStatus.textContent = '';
+                    if (UI.onlineStatus) {
+                        UI.onlineStatus.textContent = '';
+                        UI.onlineStatus.style.display = 'none';
+                    }
                 }
+                renderFoodsView();
+            });
+        }
+        if (UI.btnOpenFilters) {
+            UI.btnOpenFilters.addEventListener('click', () => {
+                vibrate(10);
+                populateSelects();
+                renderFoodsView();
+                openSheet(UI.foodsFilterSheet);
+            });
+        }
+        if (UI.closeFoodsFilterSheet) UI.closeFoodsFilterSheet.addEventListener('click', closeAllSheets);
+        if (UI.btnApplyFilters) UI.btnApplyFilters.addEventListener('click', closeAllSheets);
+        if (UI.btnResetFilters) {
+            UI.btnResetFilters.addEventListener('click', () => {
+                vibrate(10);
+                state.foodRegion = 'all';
+                state.foodsCategory = 'all';
+                if (UI.foodCatSelect) UI.foodCatSelect.value = 'all';
+                renderFoodsView();
+            });
+        }
+        if (UI.btnOpenCreateMenu) {
+            UI.btnOpenCreateMenu.addEventListener('click', () => {
+                vibrate(10);
+                openSheet(UI.createMenuSheet);
+            });
+        }
+        if (UI.closeCreateMenuSheet) UI.closeCreateMenuSheet.addEventListener('click', closeAllSheets);
+        if (UI.activeFiltersBar) {
+            UI.activeFiltersBar.addEventListener('click', (e) => {
+                const chip = e.target.closest('[data-clear-filter]');
+                if (!chip) return;
+                vibrate(10);
+                const what = chip.getAttribute('data-clear-filter');
+                if (what === 'region') state.foodRegion = 'all';
+                if (what === 'category') state.foodsCategory = 'all';
                 renderFoodsView();
             });
         }
         if (UI.btnOnlineSearch) {
             UI.btnOnlineSearch.addEventListener('click', async () => {
-                const q = (UI.foodsSearch?.value || '').trim();
-                if (!q) {
-                    if (UI.onlineStatus) UI.onlineStatus.textContent = 'Введіть запит або штрих-код для пошуку в Open Food Facts';
-                    return;
-                }
-                state.onlineLoadingCatalog = true;
-                if (UI.onlineStatus) UI.onlineStatus.textContent = '🔍 Шукаємо в Open Food Facts...';
-                const { items, error } = await searchOnlineFoods(q, state.foodRegion);
-                state.onlineLoadingCatalog = false;
-                state.onlineFoodsCatalog = items;
-                state.foodsTab = 'all';
-                state.foodsCategory = 'all';
-                if (UI.onlineStatus) {
-                    UI.onlineStatus.textContent = error
-                        ? `⚠️ ${error}`
-                        : (items.length ? `🌐 Знайдено онлайн: ${items.length}` : 'Онлайн нічого не знайдено');
-                }
-                renderFoodsView();
+                closeAllSheets();
+                await runOnlineSearch('catalog');
             });
         }
         document.querySelectorAll('.cal-region-pill[data-region]').forEach(btn => {
@@ -3088,12 +3462,10 @@ const CaloriesApp = (() => {
                 renderFoodsView();
             });
         });
-        if (UI.foodCatsScroll) {
-            UI.foodCatsScroll.addEventListener('click', (e) => {
-                const pill = e.target.closest('[data-cat-id]');
-                if (!pill) return;
+        if (UI.foodCatSelect) {
+            UI.foodCatSelect.addEventListener('change', () => {
                 vibrate(10);
-                state.foodsCategory = pill.getAttribute('data-cat-id') || 'all';
+                state.foodsCategory = UI.foodCatSelect.value || 'all';
                 renderFoodsView();
             });
         }
@@ -3108,6 +3480,12 @@ const CaloriesApp = (() => {
 
         if (UI.foodsList) {
             UI.foodsList.addEventListener('click', async (e) => {
+                const onlineBtn = e.target.closest('[data-online-search-inline]');
+                if (onlineBtn) {
+                    e.stopPropagation();
+                    await runOnlineSearch('catalog');
+                    return;
+                }
                 const createBtn = e.target.closest('[data-create-custom-from]');
                 if (createBtn) {
                     e.stopPropagation();
@@ -3160,6 +3538,13 @@ const CaloriesApp = (() => {
                 state.sheetMeal = UI.addMealSelect.value;
             });
         }
+        if (UI.sheetBtnRegionToggle) {
+            UI.sheetBtnRegionToggle.addEventListener('click', () => {
+                vibrate(10);
+                state.sheetRegionOpen = !state.sheetRegionOpen;
+                updateSheetRegionPillsUI();
+            });
+        }
         if (UI.sheetFoodSearch) {
             UI.sheetFoodSearch.addEventListener('input', () => {
                 state.sheetQuery = UI.sheetFoodSearch.value;
@@ -3168,23 +3553,7 @@ const CaloriesApp = (() => {
             });
         }
         if (UI.sheetOnlineBtn) {
-            UI.sheetOnlineBtn.addEventListener('click', async () => {
-                const q = (UI.sheetFoodSearch?.value || '').trim();
-                if (!q) {
-                    showToast('Введіть назву продукту або штрих-код для онлайн-пошуку');
-                    return;
-                }
-                state.onlineLoadingSheet = true;
-                state.sheetTab = 'all';
-                updateSheetFoodTabsUI();
-                renderAddFoodSheetList();
-                const { items, error } = await searchOnlineFoods(q, state.sheetFoodRegion);
-                state.onlineLoadingSheet = false;
-                state.onlineFoodsSheet = items;
-                if (error) showToast(error);
-                else if (!items.length) showToast('В Open Food Facts нічого не знайдено');
-                renderAddFoodSheetList();
-            });
+            UI.sheetOnlineBtn.addEventListener('click', () => runOnlineSearch('sheet'));
         }
         if (UI.sheetBtnNewCustom) {
             UI.sheetBtnNewCustom.addEventListener('click', () => {
@@ -3218,6 +3587,12 @@ const CaloriesApp = (() => {
         }
         if (UI.sheetFoodList) {
             UI.sheetFoodList.addEventListener('click', async (e) => {
+                const onlineBtn = e.target.closest('[data-online-search-inline]');
+                if (onlineBtn) {
+                    e.stopPropagation();
+                    await runOnlineSearch('sheet');
+                    return;
+                }
                 const createBtn = e.target.closest('[data-create-custom-from]');
                 if (createBtn) {
                     e.stopPropagation();
@@ -3401,6 +3776,12 @@ const CaloriesApp = (() => {
         if (UI.actForm) UI.actForm.addEventListener('submit', handleActivitySubmit);
 
         // ---- Stats & Weight View ----
+        document.querySelectorAll('#cal-stats-subtabs .cal-subtab[data-stats-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                vibrate(10);
+                switchStatsSubtab(btn.getAttribute('data-stats-tab') || 'nutrition');
+            });
+        });
         document.querySelectorAll('.cal-stats-period-pill[data-days]').forEach(btn => {
             btn.addEventListener('click', () => {
                 vibrate(10);
@@ -3419,6 +3800,12 @@ const CaloriesApp = (() => {
         if (UI.weightForm) UI.weightForm.addEventListener('submit', handleWeightSubmit);
 
         // ---- Profile View ----
+        document.querySelectorAll('#cal-profile-subtabs .cal-subtab[data-profile-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                vibrate(10);
+                switchProfileSubtab(btn.getAttribute('data-profile-tab') || 'goals');
+            });
+        });
         const liveProfileInputs = [UI.profSex, UI.profAge, UI.profHeight, UI.profWeight, UI.profTargetWeight, UI.profActivity, UI.profGoalType, UI.profFormula];
         liveProfileInputs.forEach(el => {
             if (!el) return;
@@ -3427,17 +3814,27 @@ const CaloriesApp = (() => {
         });
 
         if (UI.btnRecalc) {
-            UI.btnRecalc.addEventListener('click', () => {
+            UI.btnRecalc.addEventListener('click', async () => {
                 vibrate(20);
                 updateProfileCalcPreview(true);
-                showToast('Норму розраховано — натисніть «Зберегти цілі»');
+                await saveProfileFromUI();
+                showToast(`Нову норму застосовано: ${round0(state.profile.kcalGoal)} ккал/день`);
             });
         }
+
+        const refreshDraftBanner = () => updateProfileSummaryBanner(
+            UI.goalKcalInput?.value,
+            UI.goalPInput?.value,
+            UI.goalFInput?.value,
+            UI.goalCInput?.value,
+            UI.goalWaterInput?.value
+        );
 
         document.querySelectorAll('.cal-preset-pill[data-preset]').forEach(btn => {
             btn.addEventListener('click', () => {
                 vibrate(10);
                 applyMacroPresetToInputs(btn.getAttribute('data-preset'));
+                refreshDraftBanner();
             });
         });
 
@@ -3448,14 +3845,20 @@ const CaloriesApp = (() => {
                 document.querySelectorAll('.cal-preset-pill[data-preset]').forEach(btn => {
                     btn.classList.toggle('active', btn.getAttribute('data-preset') === 'custom');
                 });
+                refreshDraftBanner();
             });
         });
+
+        if (UI.goalWaterInput) {
+            UI.goalWaterInput.addEventListener('input', refreshDraftBanner);
+        }
 
         if (UI.goalKcalInput) {
             UI.goalKcalInput.addEventListener('input', () => {
                 if (state.draftPreset && state.draftPreset !== 'custom') {
                     applyMacroPresetToInputs(state.draftPreset);
                 }
+                refreshDraftBanner();
             });
         }
 
