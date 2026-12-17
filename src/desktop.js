@@ -2,13 +2,15 @@
  * ===================================================
  * To-Do List Pro — Desktop Shell & Shortcuts (desktop.js)
  * ===================================================
- * Connects desktop sidebar, right context panel (quick add,
- * daily stats, mini-calendar), keyboard shortcuts, and
- * Document Picture-in-Picture mini-widget launcher.
+ * Manages the 2-column desktop navigation rail, workspace switching,
+ * inline quick-add, collapsible day context drawer, keyboard shortcuts
+ * modal, and Document Picture-in-Picture mini-widget launcher.
  */
 
 const DesktopApp = (() => {
     let pipWindow = null;
+    let clickSyncTimer = null;
+    const PANEL_STORAGE_KEY = 'desktop_panel_open';
 
     const isInputFocused = () => {
         const el = document.activeElement;
@@ -25,6 +27,24 @@ const DesktopApp = (() => {
             return 'finance';
         }
         return 'todo';
+    };
+
+    const applyPanelState = (isOpen) => {
+        const shell = document.getElementById('desktop-shell');
+        const toggleBtn = document.getElementById('desktop-btn-toggle-panel');
+        if (shell) shell.classList.toggle('panel-open', Boolean(isOpen));
+        if (toggleBtn) {
+            toggleBtn.classList.toggle('active', Boolean(isOpen));
+            toggleBtn.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
+        }
+    };
+
+    const toggleRightPanel = (forceState) => {
+        const shell = document.getElementById('desktop-shell');
+        if (!shell) return;
+        const next = typeof forceState === 'boolean' ? forceState : !shell.classList.contains('panel-open');
+        localStorage.setItem(PANEL_STORAGE_KEY, next ? '1' : '0');
+        applyPanelState(next);
     };
 
     const syncModeUI = () => {
@@ -57,33 +77,53 @@ const DesktopApp = (() => {
 
         const ctaBtn = document.getElementById('desktop-btn-add');
         if (ctaBtn) {
+            let text = '+ Нове завдання';
             if (isCalories) {
-                ctaBtn.innerHTML = '<span>+</span> Додати їжу';
+                text = '+ Додати їжу';
             } else if (isFinance) {
-                ctaBtn.innerHTML = '<span>+</span> Нова операція';
+                text = '+ Нова операція';
             } else {
                 const activeTodoBtn = document.querySelector('#todo-bottom-nav .nav-btn.active');
                 const isHabits = activeTodoBtn && activeTodoBtn.dataset.target === 'view-habits';
-                ctaBtn.innerHTML = isHabits ? '<span>+</span> Нова звичка' : '<span>+</span> Нове завдання';
+                text = isHabits ? '+ Нова звичка' : '+ Нове завдання';
+            }
+            const labelEl = ctaBtn.querySelector('.desktop-cta-label');
+            if (labelEl) {
+                const [plus, ...rest] = text.split(' ');
+                labelEl.innerHTML = `<span>${plus}</span> ${rest.join(' ')}`;
+            } else {
+                ctaBtn.innerHTML = text;
             }
         }
     };
 
     const syncNavHighlight = () => {
-        // Mirror active state from mobile bottom nav buttons
+        const mode = getActiveMode();
+
         const activeTodoBtn = document.querySelector('#todo-bottom-nav .nav-btn.active');
-        if (activeTodoBtn) {
-            const target = activeTodoBtn.dataset.target;
-            document.querySelectorAll('#desktop-nav-todo .desktop-nav-item').forEach((btn) => {
-                btn.classList.toggle('active', btn.dataset.desktopTarget === target);
-            });
+        const todoTarget = activeTodoBtn ? activeTodoBtn.dataset.target : 'view-list';
+        document.querySelectorAll('#desktop-nav-todo .desktop-nav-item').forEach((btn) => {
+            btn.classList.toggle('active', mode === 'todo' && btn.dataset.desktopTarget === todoTarget);
+        });
+
+        const isTodoListActive = mode === 'todo' && todoTarget === 'view-list';
+        const activeCatBtn = document.querySelector('#category-tabs .tab.active');
+        const activeCatId = activeCatBtn ? activeCatBtn.dataset.cat : 'all';
+        document.querySelectorAll('#desktop-sidebar-categories .desktop-cat-item').forEach((btn) => {
+            const catId = btn.dataset.catId;
+            btn.classList.toggle('active', isTodoListActive && catId === activeCatId);
+        });
+
+        const globalSettingsBtn = document.getElementById('desktop-nav-settings');
+        if (globalSettingsBtn) {
+            globalSettingsBtn.classList.toggle('active', mode === 'todo' && todoTarget === 'view-settings');
         }
 
         const activeFinBtn = document.querySelector('#finance-bottom-nav .fin-nav-btn.active');
         if (activeFinBtn) {
             const target = activeFinBtn.dataset.finTarget;
             document.querySelectorAll('#desktop-nav-finance .desktop-nav-item').forEach((btn) => {
-                btn.classList.toggle('active', btn.dataset.desktopFinTarget === target);
+                btn.classList.toggle('active', mode === 'finance' && btn.dataset.desktopFinTarget === target);
             });
         }
 
@@ -91,7 +131,7 @@ const DesktopApp = (() => {
         if (activeCalBtn) {
             const target = activeCalBtn.dataset.calTarget;
             document.querySelectorAll('#desktop-nav-calories .desktop-nav-item').forEach((btn) => {
-                btn.classList.toggle('active', btn.dataset.desktopCalTarget === target);
+                btn.classList.toggle('active', mode === 'calories' && btn.dataset.desktopCalTarget === target);
             });
         }
 
@@ -105,24 +145,64 @@ const DesktopApp = (() => {
 
         try {
             if (!DB.instance) await DB.init();
-            const cats = await DB.categories('readonly', 'getAll');
+            const [cats, tasks] = await Promise.all([
+                DB.categories('readonly', 'getAll'),
+                DB.query('readonly', 'getAll')
+            ]);
             cats.sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            if (listEl) {
-                const activeCatBtn = document.querySelector('#category-tabs .tab.active');
-                const activeCatId = activeCatBtn ? activeCatBtn.dataset.cat : 'all';
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const catCounts = new Map();
+            let totalVisibleActive = 0;
 
+            for (const t of tasks) {
+                if (t.completed) continue;
+                if (t.dueDate) {
+                    const dStr = t.dueDate.split('T')[0];
+                    if (dStr > todayStr) continue;
+                }
+                totalVisibleActive++;
+                if (t.categoryId) {
+                    catCounts.set(t.categoryId, (catCounts.get(t.categoryId) || 0) + 1);
+                }
+            }
+
+            const activeTodoBtn = document.querySelector('#todo-bottom-nav .nav-btn.active');
+            const isTodoListActive = getActiveMode() === 'todo' && (!activeTodoBtn || activeTodoBtn.dataset.target === 'view-list');
+            const activeCatBtn = document.querySelector('#category-tabs .tab.active');
+            const activeCatId = activeCatBtn ? activeCatBtn.dataset.cat : 'all';
+
+            if (listEl) {
                 listEl.innerHTML = '';
+
                 const allBtn = document.createElement('button');
-                allBtn.className = `desktop-nav-item${activeCatId === 'all' ? ' active' : ''}`;
-                allBtn.innerHTML = `<span class="desktop-cat-dot" style="background: var(--primary-color)"></span><span>Всі категорії</span>`;
+                allBtn.type = 'button';
+                allBtn.dataset.catId = 'all';
+                allBtn.className = `desktop-nav-item desktop-cat-item${isTodoListActive && activeCatId === 'all' ? ' active' : ''}`;
+                allBtn.innerHTML = `
+                    <span class="desktop-cat-left">
+                        <span class="desktop-cat-dot" style="background: var(--primary-color)"></span>
+                        <span class="desktop-cat-name">Всі категорії</span>
+                    </span>
+                    <span class="desktop-cat-count">${totalVisibleActive}</span>
+                `;
                 allBtn.addEventListener('click', () => selectCategory('all'));
                 listEl.appendChild(allBtn);
 
                 for (const c of cats) {
+                    const count = catCounts.get(c.id) || 0;
                     const btn = document.createElement('button');
-                    btn.className = `desktop-nav-item${activeCatId === c.id ? ' active' : ''}`;
-                    btn.innerHTML = `<span class="desktop-cat-dot" style="background: ${c.color || '#b388ff'}"></span><span>${c.emoji ? c.emoji + ' ' : ''}${c.name}</span>`;
+                    btn.type = 'button';
+                    btn.dataset.catId = c.id;
+                    btn.className = `desktop-nav-item desktop-cat-item${isTodoListActive && activeCatId === c.id ? ' active' : ''}`;
+                    btn.innerHTML = `
+                        <span class="desktop-cat-left">
+                            <span class="desktop-cat-dot" style="background: ${c.color || '#b388ff'}"></span>
+                            <span class="desktop-cat-name">${Utils.escapeHTML(c.name)}</span>
+                        </span>
+                        <span class="desktop-cat-count">${count}</span>
+                    `;
                     btn.addEventListener('click', () => selectCategory(c.id));
                     listEl.appendChild(btn);
                 }
@@ -130,10 +210,12 @@ const DesktopApp = (() => {
 
             if (quickCatSelect) {
                 const prevVal = quickCatSelect.value;
-                quickCatSelect.innerHTML = cats
-                    .map((c) => `<option value="${c.id}">${c.emoji ? c.emoji + ' ' : ''}${c.name}</option>`)
+                quickCatSelect.innerHTML = `<option value="">Без категорії</option>` + cats
+                    .map((c) => `<option value="${c.id}">${Utils.escapeHTML(c.name)}</option>`)
                     .join('');
-                if (prevVal && cats.some((c) => c.id === prevVal)) {
+                if (activeCatId && activeCatId !== 'all' && cats.some((c) => c.id === activeCatId)) {
+                    quickCatSelect.value = activeCatId;
+                } else if (prevVal && cats.some((c) => c.id === prevVal)) {
                     quickCatSelect.value = prevVal;
                 }
             }
@@ -143,7 +225,6 @@ const DesktopApp = (() => {
     };
 
     const selectCategory = (catId) => {
-        // Ensure we are in Todo List view
         if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
             window.FinanceApp.close();
         }
@@ -156,7 +237,15 @@ const DesktopApp = (() => {
 
         const tabBtn = document.querySelector(`#category-tabs .tab[data-cat="${catId}"]`);
         if (tabBtn) tabBtn.click();
-        setTimeout(refreshSidebarCategories, 40);
+
+        const quickCatSelect = document.getElementById('desktop-quick-cat');
+        if (quickCatSelect) {
+            quickCatSelect.value = catId === 'all' ? '' : catId;
+        }
+        setTimeout(() => {
+            refreshSidebarCategories();
+            syncNavHighlight();
+        }, 40);
     };
 
     const refreshRightPanel = async () => {
@@ -170,7 +259,9 @@ const DesktopApp = (() => {
             let todayActive = 0;
             let overdueCount = 0;
             let completedToday = 0;
+            let completedTotal = 0;
             const taskDaysSet = new Set();
+            const upcoming = [];
 
             for (const t of tasks) {
                 const dueStr = typeof t.dueDate === 'string' && t.dueDate.length >= 10 ? t.dueDate.slice(0, 10) : null;
@@ -178,6 +269,7 @@ const DesktopApp = (() => {
                     taskDaysSet.add(dueStr);
                 }
                 if (t.completed) {
+                    completedTotal++;
                     let cStr = null;
                     const compTs = t.completionDate || t.completedAt;
                     if (compTs) {
@@ -188,24 +280,24 @@ const DesktopApp = (() => {
                 } else {
                     if (dueStr === todayStr) todayActive++;
                     else if (dueStr && dueStr < todayStr) overdueCount++;
+
+                    if (dueStr) {
+                        upcoming.push({ ...t, dueStr, isOverdue: dueStr < todayStr });
+                    }
                 }
             }
 
             const elToday = document.getElementById('desktop-stat-today');
             const elOverdue = document.getElementById('desktop-stat-overdue');
             const elDone = document.getElementById('desktop-stat-done');
+            const elArchiveCount = document.getElementById('desktop-completed-count');
             if (elToday) elToday.textContent = String(todayActive);
             if (elOverdue) elOverdue.textContent = String(overdueCount);
             if (elDone) elDone.textContent = String(completedToday);
-
-            // Mirror streak badge
-            const streakSrc = document.getElementById('streak-badge');
-            const streakDst = document.getElementById('desktop-streak-badge');
-            if (streakSrc && streakDst) {
-                streakDst.textContent = streakSrc.textContent;
-            }
+            if (elArchiveCount) elArchiveCount.textContent = String(completedTotal);
 
             renderMiniCalendar(now, taskDaysSet);
+            renderUpcomingList(upcoming, todayStr);
         } catch (err) {
             console.warn('[Desktop] Right panel refresh failed:', err);
         }
@@ -222,7 +314,7 @@ const DesktopApp = (() => {
         if (label) label.textContent = `${monthsUk[month]} ${year}`;
 
         const firstDay = new Date(year, month, 1);
-        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const startOffset = (firstDay.getDay() + 6) % 7;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
 
         let html = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
@@ -239,24 +331,96 @@ const DesktopApp = (() => {
             const classes = ['mini-cal-day'];
             if (d === todayDay) classes.push('today');
             if (taskDaysSet.has(key)) classes.push('has-tasks');
-            html += `<div class="${classes.join(' ')}" data-date="${key}">${d}</div>`;
+            html += `<div class="${classes.join(' ')}" data-date="${key}" title="Відкрити ${key} у календарі">${d}</div>`;
         }
 
         grid.innerHTML = html;
         grid.querySelectorAll('.mini-cal-day').forEach((cell) => {
             cell.addEventListener('click', () => {
-                const calNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-calendar"]');
-                if (calNav) calNav.click();
+                const dateStr = cell.getAttribute('data-date');
+                if (window.TodoApp && typeof window.TodoApp.openCalendarDate === 'function') {
+                    window.TodoApp.openCalendarDate(dateStr);
+                } else {
+                    const calNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-calendar"]');
+                    if (calNav) calNav.click();
+                }
                 syncNavHighlight();
             });
         });
+    };
+
+    const renderUpcomingList = (upcoming, todayStr) => {
+        const listEl = document.getElementById('desktop-upcoming-list');
+        if (!listEl) return;
+
+        upcoming.sort((a, b) => a.dueStr.localeCompare(b.dueStr));
+        const items = upcoming.slice(0, 5);
+
+        if (items.length === 0) {
+            listEl.innerHTML = '<div class="desktop-upcoming-empty">Немає запланованих дедлайнів</div>';
+            return;
+        }
+
+        listEl.innerHTML = items.map((t) => {
+            const dateLabel = t.dueStr === todayStr ? 'Сьогодні' : Utils.formatDateTime(t.dueStr);
+            return `
+                <button type="button" class="desktop-upcoming-item" data-upcoming-date="${t.dueStr}" title="${Utils.escapeHTML(t.title)}">
+                    <span class="desktop-upcoming-title">${Utils.escapeHTML(t.title)}</span>
+                    <span class="desktop-upcoming-date${t.isOverdue ? ' overdue' : ''}">${Utils.escapeHTML(dateLabel)}</span>
+                </button>
+            `;
+        }).join('');
+
+        listEl.querySelectorAll('.desktop-upcoming-item').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const dateStr = btn.getAttribute('data-upcoming-date');
+                if (window.TodoApp && typeof window.TodoApp.openCalendarDate === 'function') {
+                    window.TodoApp.openCalendarDate(dateStr);
+                    syncNavHighlight();
+                }
+            });
+        });
+    };
+
+    const openShortcutsModal = () => {
+        const modal = document.getElementById('shortcuts-modal');
+        const overlay = document.getElementById('overlay');
+        if (!modal) return;
+        const isOpen = modal.classList.contains('open');
+        if (isOpen) {
+            closeShortcutsModal();
+        } else {
+            modal.classList.add('open');
+            if (overlay) overlay.classList.add('open');
+        }
+    };
+
+    const closeShortcutsModal = () => {
+        const modal = document.getElementById('shortcuts-modal');
+        const overlay = document.getElementById('overlay');
+        if (modal) modal.classList.remove('open');
+        if (overlay && !document.querySelector('.bottom-sheet.open, .custom-confirm.open')) {
+            overlay.classList.remove('open');
+        }
+    };
+
+    const openGlobalSettings = () => {
+        if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
+            window.FinanceApp.close();
+        }
+        if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
+            window.CaloriesApp.close();
+        }
+        const settingsNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-settings"]');
+        if (settingsNav) settingsNav.click();
+        syncModeUI();
+        syncNavHighlight();
     };
 
     /**
      * Launch Floating PC Mini-Widget (Document Picture-in-Picture API with popup fallback)
      */
     const openMiniWidget = async () => {
-        // Focus existing PiP window if already open
         if (pipWindow && !pipWindow.closed) {
             pipWindow.focus();
             return;
@@ -290,12 +454,18 @@ const DesktopApp = (() => {
             }
         }
 
-        // Fallback: compact standalone popup window
         window.open(
             'widget.html',
             'todo_mini_widget',
             'width=370,height=540,menubar=no,toolbar=no,location=no,status=no'
         );
+    };
+
+    const ensureModalCloseButtonTitles = () => {
+        document.querySelectorAll('.sheet-header .icon-btn').forEach((btn) => {
+            if (!btn.getAttribute('title')) btn.setAttribute('title', 'Закрити (Esc)');
+            if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', 'Закрити');
+        });
     };
 
     const bindEvents = () => {
@@ -334,7 +504,7 @@ const DesktopApp = (() => {
             });
         }
 
-        // Mirror header finance & calories toggle clicks
+        // Mirror header finance & calories toggle clicks (mobile path)
         const headerFinBtn = document.getElementById('btn-finance-toggle');
         if (headerFinBtn) {
             headerFinBtn.addEventListener('click', () => setTimeout(() => {
@@ -359,6 +529,22 @@ const DesktopApp = (() => {
                 syncNavHighlight();
             });
         });
+
+        // Global Settings utility in sidebar footer
+        const globalSettingsBtn = document.getElementById('desktop-nav-settings');
+        if (globalSettingsBtn) {
+            globalSettingsBtn.addEventListener('click', openGlobalSettings);
+        }
+
+        // Manage Categories shortcut in sidebar
+        const btnCatManage = document.getElementById('desktop-btn-cat-manage');
+        if (btnCatManage) {
+            btnCatManage.addEventListener('click', () => {
+                if (window.TodoApp && typeof window.TodoApp.openCategories === 'function') {
+                    window.TodoApp.openCategories();
+                }
+            });
+        }
 
         // Finance sidebar navigation
         document.querySelectorAll('#desktop-nav-finance .desktop-nav-item').forEach((btn) => {
@@ -393,6 +579,36 @@ const DesktopApp = (() => {
             });
         }
 
+        // Archive button in Todo summary strip
+        const btnArchive = document.getElementById('desktop-btn-open-history');
+        if (btnArchive) {
+            btnArchive.addEventListener('click', () => {
+                if (window.TodoApp && typeof window.TodoApp.openHistory === 'function') {
+                    window.TodoApp.openHistory();
+                }
+            });
+        }
+
+        // Collapsible right panel toggles & calendar link
+        const btnTogglePanel = document.getElementById('desktop-btn-toggle-panel');
+        const btnClosePanel = document.getElementById('desktop-btn-close-panel');
+        const btnOpenCal = document.getElementById('desktop-btn-open-calendar');
+        if (btnTogglePanel) btnTogglePanel.addEventListener('click', () => toggleRightPanel());
+        if (btnClosePanel) btnClosePanel.addEventListener('click', () => toggleRightPanel(false));
+        if (btnOpenCal) {
+            btnOpenCal.addEventListener('click', () => {
+                const calNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-calendar"]');
+                if (calNav) calNav.click();
+                syncNavHighlight();
+            });
+        }
+
+        // Shortcuts modal triggers
+        const btnHeaderShortcuts = document.getElementById('desktop-btn-header-shortcuts');
+        const btnCloseShortcuts = document.getElementById('close-shortcuts-modal');
+        if (btnHeaderShortcuts) btnHeaderShortcuts.addEventListener('click', openShortcutsModal);
+        if (btnCloseShortcuts) btnCloseShortcuts.addEventListener('click', closeShortcutsModal);
+
         // Widget buttons (sidebar + settings)
         const btnSidebarWidget = document.getElementById('desktop-btn-open-widget');
         if (btnSidebarWidget) btnSidebarWidget.addEventListener('click', openMiniWidget);
@@ -407,21 +623,12 @@ const DesktopApp = (() => {
                 if (window.SyncApp && !window.SyncApp.isLoggedIn()) {
                     window.SyncApp.openAuthSheet('login');
                 } else {
-                    const settingsNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-settings"]');
-                    if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
-                        window.FinanceApp.close();
-                    }
-                    if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
-                        window.CaloriesApp.close();
-                    }
-                    if (settingsNav) settingsNav.click();
-                    syncModeUI();
-                    syncNavHighlight();
+                    openGlobalSettings();
                 }
             });
         }
 
-        // Right panel Quick-Add Task form
+        // Inline Quick-Add Task form
         const quickForm = document.getElementById('desktop-quick-add-form');
         if (quickForm) {
             quickForm.addEventListener('submit', async (e) => {
@@ -429,7 +636,10 @@ const DesktopApp = (() => {
                 const titleInput = document.getElementById('desktop-quick-title');
                 const catSelect = document.getElementById('desktop-quick-cat');
                 const title = titleInput?.value.trim() || '';
-                if (!title) return;
+                if (!title) {
+                    if (titleInput) titleInput.focus();
+                    return;
+                }
 
                 const now = new Date();
                 const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -455,14 +665,38 @@ const DesktopApp = (() => {
 
                 await DB.query('readwrite', 'put', newTask);
                 titleInput.value = '';
-                window.dispatchEvent(new CustomEvent('app:data-synced', { detail: { source: 'quick-add' } }));
+                if (window.TodoApp && typeof window.TodoApp.refreshList === 'function') {
+                    await window.TodoApp.refreshList();
+                } else {
+                    window.dispatchEvent(new CustomEvent('app:data-synced', { detail: { source: 'quick-add' } }));
+                }
                 refreshRightPanel();
+                refreshSidebarCategories();
+            });
+        }
+
+        // Quick-add "Детальніше" button opens full task modal pre-filled
+        const quickExpandBtn = document.getElementById('desktop-quick-expand');
+        if (quickExpandBtn) {
+            quickExpandBtn.addEventListener('click', () => {
+                const titleInput = document.getElementById('desktop-quick-title');
+                const catSelect = document.getElementById('desktop-quick-cat');
+                const draftTitle = titleInput?.value.trim() || '';
+                const draftCat = catSelect?.value ?? '';
+                if (titleInput) titleInput.value = '';
+                if (window.TodoApp && typeof window.TodoApp.openNewTask === 'function') {
+                    window.TodoApp.openNewTask({ title: draftTitle, categoryId: draftCat });
+                } else {
+                    const fab = document.getElementById('fab-add');
+                    if (fab) fab.click();
+                }
             });
         }
 
         // Keyboard shortcuts on desktop
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                closeShortcutsModal();
                 const overlay = document.getElementById('overlay');
                 if (overlay && overlay.classList.contains('open')) {
                     overlay.click();
@@ -471,6 +705,12 @@ const DesktopApp = (() => {
             }
 
             if (isInputFocused() || e.ctrlKey || e.metaKey || e.altKey) return;
+
+            if (e.key === '?') {
+                e.preventDefault();
+                openShortcutsModal();
+                return;
+            }
 
             const key = e.key.toLowerCase();
             const mode = getActiveMode();
@@ -534,16 +774,18 @@ const DesktopApp = (() => {
             refreshRightPanel();
         });
 
-        // Also refresh after any click inside the main content (task checkbox, etc.)
+        // Debounced nav/metrics sync on interaction
         document.addEventListener('click', () => {
-            setTimeout(() => {
+            clearTimeout(clickSyncTimer);
+            clickSyncTimer = setTimeout(() => {
                 syncNavHighlight();
-                refreshRightPanel();
-            }, 120);
+            }, 90);
         });
     };
 
     const init = () => {
+        ensureModalCloseButtonTitles();
+        applyPanelState(localStorage.getItem(PANEL_STORAGE_KEY) === '1');
         bindEvents();
         syncModeUI();
         syncNavHighlight();
@@ -556,6 +798,8 @@ const DesktopApp = (() => {
     return {
         init,
         openMiniWidget,
+        openShortcutsModal,
+        toggleRightPanel,
         refresh: () => {
             refreshSidebarCategories();
             refreshRightPanel();

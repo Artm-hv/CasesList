@@ -240,6 +240,14 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.confirm.no.onclick = () => { cleanup(); };
     };
 
+    const updateTodoDateDisplay = () => {
+        const el = document.getElementById('date-display');
+        if (!el) return;
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+        el.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    };
+
     const updateStreaks = async () => {
         const tasks = await DB.query('readonly', 'getAll');
         const completedTasks = tasks.filter(t => t.completed && t.completionDate);
@@ -257,6 +265,18 @@ document.addEventListener('DOMContentLoaded', () => {
         while (dates.includes(dCheck.toLocaleDateString('en-CA'))) { streak++; dCheck.setDate(dCheck.getDate() - 1); }
         UI.gamification.streakBadge.innerHTML = `🔥 ${streak}`;
     };
+
+    if (UI.gamification.streakBadge) {
+        UI.gamification.streakBadge.addEventListener('click', () => {
+            openAnalytics();
+        });
+        UI.gamification.streakBadge.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openAnalytics();
+            }
+        });
+    }
 
     let chartInstance = null;
     const openAnalytics = async () => {
@@ -330,6 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.activeView = targetId;
         UI.fab.style.display = (targetId === CONFIG.VIEWS.SETTINGS) ? 'none' : 'flex';
+        updateTodoDateDisplay();
 
         if (targetId === CONFIG.VIEWS.CALENDAR) renderCalendar();
         if (targetId === CONFIG.VIEWS.HABITS) renderHabits();
@@ -366,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Form Handling
-    const openSheet = (task = null, datePreset = null) => {
+    const openSheet = (task = null, datePreset = null, titlePreset = '', categoryPreset = null) => {
         if (task) {
             document.getElementById('sheet-title').textContent = 'Редагувати завдання';
             UI.inputs.id.value = task.id; UI.inputs.title.value = task.title;
@@ -385,7 +406,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.getElementById('sheet-title').textContent = 'Нове завдання';
             UI.form.reset(); UI.inputs.id.value = '';
-            UI.inputs.category.value = state.category !== CONFIG.CATEGORIES.ALL ? state.category : '';
+            if (titlePreset) UI.inputs.title.value = titlePreset;
+            if (categoryPreset !== null && categoryPreset !== undefined) {
+                UI.inputs.category.value = categoryPreset;
+            } else {
+                UI.inputs.category.value = state.category !== CONFIG.CATEGORIES.ALL ? state.category : '';
+            }
             
             if (UI.inputs.allDay) {
                 UI.inputs.allDay.checked = false;
@@ -407,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.sheet.classList.add('open');
         UI.overlay.classList.add('open');
         UI.daily.sheet.classList.remove('open');
+        if (UI.inputs.title) setTimeout(() => UI.inputs.title.focus(), 100);
     };
     const autoSaveTaskSubtasks = async () => {
         let id = UI.inputs.id.value;
@@ -548,6 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('fin-cat-picker-sheet')?.classList.remove('open');
         document.getElementById('fin-categories-sheet')?.classList.remove('open');
         document.getElementById('fin-category-form-sheet')?.classList.remove('open');
+        document.getElementById('shortcuts-modal')?.classList.remove('open');
         UI.overlay.classList.remove('open');
     };
 
@@ -1300,15 +1328,25 @@ document.addEventListener('DOMContentLoaded', () => {
             UI.list.active.appendChild(createTaskLi(task));
         });
 
-        // Progress
-        if (todayTotal > 0) {
-            const pct = Math.round((todayDone / todayTotal) * 100);
-            if (UI.progress.text) UI.progress.text.textContent = pct + '%';
-            if (UI.progress.bar) UI.progress.bar.style.width = pct + '%';
-        } else {
-            if (UI.progress.text) UI.progress.text.textContent = '0%';
-            if (UI.progress.bar) UI.progress.bar.style.width = '0%';
+        // Empty state for active list
+        if (UI.list.active.children.length === 0) {
+            const hasFilters = Boolean(state.search) || state.category !== CONFIG.CATEGORIES.ALL;
+            const emptyLi = document.createElement('li');
+            emptyLi.className = 'todo-empty-state';
+            emptyLi.innerHTML = hasFilters
+                ? `<div class="todo-empty-state-icon">🔍</div><div class="todo-empty-state-title">За цим фільтром завдань не знайдено</div><div class="todo-empty-state-sub">Спробуйте змінити пошуковий запит або обрати іншу категорію.</div>`
+                : `<div class="todo-empty-state-icon">✨</div><div class="todo-empty-state-title">Активних завдань на сьогодні немає</div><div class="todo-empty-state-sub">Додайте нове завдання вище або скористайтесь клавішею <b>N</b>.</div>`;
+            UI.list.active.appendChild(emptyLi);
         }
+
+        // Progress
+        const pct = todayTotal > 0 ? Math.round((todayDone / todayTotal) * 100) : 0;
+        if (UI.progress.text) UI.progress.text.textContent = pct + '%';
+        if (UI.progress.bar) UI.progress.bar.style.width = pct + '%';
+        const desktopPctEl = document.getElementById('desktop-progress-pct');
+        const desktopBarEl = document.getElementById('desktop-progress-bar');
+        if (desktopPctEl) desktopPctEl.textContent = pct + '%';
+        if (desktopBarEl) desktopBarEl.style.width = pct + '%';
 
         // Completed
         if (UI.list.completed) {
@@ -1336,7 +1374,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (UI.history.count) UI.history.count.textContent = cCount;
-        updateStreaks();
+        const desktopCompletedCountEl = document.getElementById('desktop-completed-count');
+        if (desktopCompletedCountEl) desktopCompletedCountEl.textContent = String(cCount);
+        await updateStreaks();
+        if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+            window.DesktopApp.refresh();
+        }
     };
 
     const createTaskLi = (task, isCalendar = false) => {
@@ -1354,26 +1397,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         const catObj = state.categories.find(c => c.id === task.categoryId);
-        const catHtml = catObj ? `<span class="category-tag" style="background: ${catObj.color}15; color: ${catObj.color};">${catObj.emoji || ''} ${catObj.name}</span>` : '';
-        const metaHtml = task.dueDate || catObj ? `
+        const catHtml = catObj ? `<span class="category-tag" style="background: ${catObj.color}18; color: ${catObj.color};">${catObj.emoji ? catObj.emoji + ' ' : ''}${Utils.escapeHTML(catObj.name)}</span>` : '';
+        const hasSubtasks = Array.isArray(task.subtasks) && task.subtasks.length > 0;
+        const subDone = hasSubtasks ? task.subtasks.filter(s => s.completed).length : 0;
+        const subBadgeHtml = hasSubtasks ? `<span class="todo-subtask-badge" title="Підпункти">☑ ${subDone}/${task.subtasks.length}</span>` : '';
+        const hasNotifs = Array.isArray(task.notifications) && task.notifications.length > 0;
+
+        const metaHtml = (task.dueDate || catObj || hasSubtasks) ? `
             <div class="todo-meta-row">
+                ${subBadgeHtml}
                 ${catHtml}
                 ${task.dueDate ? `<div class="todo-meta ${overdueClass}">🗓️ ${Utils.formatDateTime(task.dueDate)}${task.recurrence && task.recurrence !== CONFIG.RECURRENCE.NONE ? ' 🔄' : ''}</div>` : ''}
             </div>
         ` : '';
 
         li.innerHTML = `
-            <div class="checkbox"></div>
+            <div class="checkbox" title="${task.completed ? 'Повернути в активні' : 'Позначити виконаним'}" role="checkbox" aria-checked="${task.completed ? 'true' : 'false'}"></div>
             <div class="task-content">
-                <span class="todo-title"><div class="priority-dot prio-${task.priority || CONFIG.PRIORITIES.MEDIUM}"></div>${Utils.escapeHTML(task.title)}</span>
-                ${metaHtml}
+                <div class="todo-row-head">
+                    <span class="todo-title"><div class="priority-dot prio-${task.priority || CONFIG.PRIORITIES.MEDIUM}"></div>${Utils.escapeHTML(task.title)}</span>
+                    ${metaHtml}
+                </div>
                 ${task.description ? `<p class="todo-desc">${Utils.escapeHTML(task.description)}</p>` : ''}
                 ${renderSubtasksInline(task)}
             </div>
             <div class="task-actions">
-                ${!task.completed ? `<button class="icon-btn bell-btn" aria-label="Сповіщення"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${(task.notifications && task.notifications.length > 0) ? 'var(--primary-color)' : 'currentColor'}" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></button>` : ''}
-                <button class="icon-btn edit-btn" aria-label="Edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
-                <button class="icon-btn delete-btn" aria-label="Delete"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
+                ${!task.completed ? `<button class="icon-btn bell-btn${hasNotifs ? ' has-notifs' : ''}" title="${hasNotifs ? 'Сповіщення налаштовано' : 'Нагадування'}" aria-label="Нагадування"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${hasNotifs ? 'var(--primary-color)' : 'currentColor'}" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></button>` : ''}
+                <button class="icon-btn edit-btn" title="Редагувати" aria-label="Редагувати"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                <button class="icon-btn delete-btn" title="Видалити" aria-label="Видалити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
             </div>
         `;
 
@@ -1998,7 +2049,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        tbl.style.gridTemplateColumns = `130px repeat(${dim}, 1fr) 50px 50px`;
+        const nameColW = window.innerWidth >= 960 ? 172 : (window.innerWidth >= 768 ? 180 : 130);
+        tbl.style.gridTemplateColumns = `${nameColW}px repeat(${dim}, minmax(24px, 1fr)) 46px 58px`;
 
         const nameH = document.createElement('div'); nameH.className = 'ht-name-hd'; nameH.textContent = 'ЩОДЕННІ ЗВИЧКИ';
         nameH.style.gridColumn = '1'; nameH.style.gridRow = '1 / 3'; tbl.appendChild(nameH);
@@ -2460,12 +2512,46 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    window.renderTasks = () => {
+        updateTodoDateDisplay();
+        return renderList();
+    };
+
+    window.TodoApp = {
+        refreshList: () => renderList(),
+        openNewTask: (opts = {}) => openSheet(null, opts.datePreset || null, opts.title || '', opts.categoryId ?? null),
+        openCalendarDate: (dateStr) => {
+            if (dateStr) {
+                const parts = dateStr.split('-').map(Number);
+                if (parts.length === 3 && !parts.some(isNaN)) {
+                    state.calDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                }
+            }
+            state.calView = 'day';
+            UI.cal.viewBtns.forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-view') === 'day');
+            });
+            const calNav = document.querySelector('#todo-bottom-nav .nav-btn[data-target="view-calendar"]');
+            if (calNav) calNav.click();
+        },
+        openHistory: () => {
+            if (UI.history.sheet) {
+                UI.history.sheet.classList.add('open');
+                UI.overlay.classList.add('open');
+            }
+        },
+        openAnalytics: () => openAnalytics(),
+        openCategories: () => openCategoriesSheet(),
+        updateDateDisplay: () => updateTodoDateDisplay()
+    };
+
     DB.init().then(async () => {
+        updateTodoDateDisplay();
         await loadCategories();
         renderCategoryTabs();
         populateTaskCategorySelect();
         initNotifications();
-        renderList();
+        await renderList();
         renderCalendar();
         if (window.SyncApp) {
             window.SyncApp.init();

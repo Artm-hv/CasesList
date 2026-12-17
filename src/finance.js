@@ -613,6 +613,10 @@ const FinanceApp = (() => {
         // Reload data and render
         await loadData();
         renderActiveFinTab();
+
+        if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+            window.DesktopApp.refresh();
+        }
     };
 
     const closeFinance = (options = {}) => {
@@ -664,6 +668,10 @@ const FinanceApp = (() => {
 
         // Trigger todo list render if needed
         if (window.renderTasks) window.renderTasks();
+
+        if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+            window.DesktopApp.refresh();
+        }
     };
 
     const switchFinTab = (tabId) => {
@@ -802,7 +810,7 @@ const FinanceApp = (() => {
                     data: data,
                     backgroundColor: bgColors,
                     borderWidth: 2,
-                    borderColor: 'var(--surface-color)',
+                    borderColor: getComputedStyle(document.body).getPropertyValue('--surface-color').trim() || '#13131b',
                     hoverOffset: 6
                 }]
             },
@@ -1223,8 +1231,18 @@ const FinanceApp = (() => {
                         <span class="fin-tx-desc">${Utils.escapeHTML(tx.description || (isExp ? 'Витрата' : 'Дохід'))}</span>
                     </div>
                 </div>
-                <div class="fin-tx-amount ${amountClass}">
-                    ${sign}${formatCurrency(tx.amount)}
+                <div class="fin-tx-right">
+                    <div class="fin-tx-amount ${amountClass}">
+                        ${sign}${formatCurrency(tx.amount)}
+                    </div>
+                    <div class="fin-tx-desktop-actions">
+                        <button type="button" class="icon-btn fin-desktop-edit-btn" title="Редагувати операцію" aria-label="Редагувати операцію">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button type="button" class="icon-btn fin-desktop-del-btn" title="Видалити операцію" aria-label="Видалити операцію">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -1232,6 +1250,8 @@ const FinanceApp = (() => {
         const itemEl = wrapper.querySelector('.fin-tx-item');
         const editBtn = wrapper.querySelector('.fin-swipe-edit');
         const delBtn = wrapper.querySelector('.fin-swipe-delete');
+        const desktopEditBtn = wrapper.querySelector('.fin-desktop-edit-btn');
+        const desktopDelBtn = wrapper.querySelector('.fin-desktop-del-btn');
 
         // Edit button
         editBtn.addEventListener('click', (e) => {
@@ -1246,6 +1266,20 @@ const FinanceApp = (() => {
             resetSwipedItem(itemEl);
             confirmDeleteTx(tx.id);
         });
+
+        if (desktopEditBtn) {
+            desktopEditBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openTxSheet(tx);
+            });
+        }
+
+        if (desktopDelBtn) {
+            desktopDelBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                confirmDeleteTx(tx.id);
+            });
+        }
 
         // Click on item opens edit
         itemEl.addEventListener('click', () => {
