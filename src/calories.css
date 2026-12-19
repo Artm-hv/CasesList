@@ -5,11 +5,11 @@
    ========================================================================== */
 
 :root {
-    --cal-accent: #69f0ae;
-    --cal-accent-strong: #00e676;
-    --cal-accent-soft: rgba(105, 240, 174, 0.14);
-    --cal-accent-border: rgba(105, 240, 174, 0.32);
-    --cal-accent-glow: rgba(105, 240, 174, 0.36);
+    --cal-accent: #ff9838;
+    --cal-accent-strong: #f97316;
+    --cal-accent-soft: rgba(255, 152, 56, 0.14);
+    --cal-accent-border: rgba(255, 152, 56, 0.34);
+    --cal-accent-glow: rgba(249, 115, 22, 0.36);
     --cal-purple-soft: rgba(179, 136, 255, 0.14);
     --cal-purple-border: rgba(179, 136, 255, 0.32);
     --cal-over: #ff5252;
@@ -18,8 +18,8 @@
     --cal-over-border: rgba(255, 82, 82, 0.35);
     --cal-protein: #42a5f5;
     --cal-protein-soft: rgba(66, 165, 245, 0.15);
-    --cal-fat: #ffb74d;
-    --cal-fat-soft: rgba(255, 183, 77, 0.15);
+    --cal-fat: #ffd54f;
+    --cal-fat-soft: rgba(255, 213, 79, 0.15);
     --cal-carbs: #b388ff;
     --cal-carbs-soft: rgba(179, 136, 255, 0.15);
     --cal-fiber: #69f0ae;
@@ -32,15 +32,15 @@
     --cal-activity-border: rgba(255, 112, 67, 0.38);
     --cal-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     --cal-glass-bg: rgba(255, 255, 255, 0.03);
-    --cal-btn-gradient: linear-gradient(135deg, #00c853, #00bfa5);
+    --cal-btn-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
 }
 
 body.light-theme {
-    --cal-accent: #00a859;
-    --cal-accent-strong: #008f4c;
-    --cal-accent-soft: rgba(0, 168, 89, 0.11);
-    --cal-accent-border: rgba(0, 168, 89, 0.28);
-    --cal-accent-glow: rgba(0, 168, 89, 0.22);
+    --cal-accent: #ea580c;
+    --cal-accent-strong: #c2410c;
+    --cal-accent-soft: rgba(234, 88, 12, 0.11);
+    --cal-accent-border: rgba(234, 88, 12, 0.28);
+    --cal-accent-glow: rgba(234, 88, 12, 0.24);
     --cal-purple-soft: rgba(124, 77, 255, 0.1);
     --cal-purple-border: rgba(124, 77, 255, 0.28);
     --cal-over: #e53935;
@@ -49,8 +49,8 @@ body.light-theme {
     --cal-over-border: rgba(229, 57, 53, 0.3);
     --cal-protein: #1e88e5;
     --cal-protein-soft: rgba(30, 136, 229, 0.12);
-    --cal-fat: #ef6c00;
-    --cal-fat-soft: rgba(239, 108, 0, 0.12);
+    --cal-fat: #ca8a04;
+    --cal-fat-soft: rgba(202, 138, 4, 0.12);
     --cal-carbs: #7c4dff;
     --cal-carbs-soft: rgba(124, 77, 255, 0.12);
     --cal-fiber: #00a859;
@@ -63,7 +63,7 @@ body.light-theme {
     --cal-activity-border: rgba(244, 81, 30, 0.32);
     --cal-card-shadow: 0 4px 18px rgba(15, 23, 42, 0.07);
     --cal-glass-bg: rgba(15, 23, 42, 0.025);
-    --cal-btn-gradient: linear-gradient(135deg, #00b85c, #00a884);
+    --cal-btn-gradient: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
 }
 
 /* ==========================================================================
@@ -1040,7 +1040,7 @@ body.light-theme {
 }
 
 .cal-meal-add-btn:hover {
-    background: rgba(105, 240, 174, 0.24);
+    background: rgba(255, 152, 56, 0.22);
     border-color: var(--cal-accent-border);
     color: var(--cal-accent);
 }
@@ -1590,7 +1590,7 @@ body.light-theme {
 }
 
 .cal-active-chip:hover {
-    background: rgba(105, 240, 174, 0.22);
+    background: rgba(255, 152, 56, 0.22);
 }
 
 .cal-cat-select {
@@ -1807,7 +1807,7 @@ body.light-theme {
 }
 
 .cal-quick-add-btn:hover {
-    background: rgba(105, 240, 174, 0.24);
+    background: rgba(255, 152, 56, 0.22);
 }
 
 .cal-quick-add-btn:active {
@@ -1932,7 +1932,7 @@ body.light-theme {
     gap: 4px;
     padding: 14px 16px;
     border-radius: 18px;
-    background: linear-gradient(135deg, var(--cal-accent-soft), var(--cal-purple-soft));
+    background: linear-gradient(135deg, var(--cal-accent-soft), rgba(255, 213, 79, 0.10));
     border: 1px solid var(--cal-accent-border);
 }
 
@@ -2438,7 +2438,7 @@ body.light-theme {
 }
 
 #cal-btn-recalc:hover {
-    background: rgba(105, 240, 174, 0.22);
+    background: rgba(255, 152, 56, 0.22);
 }
 
 #cal-btn-recalc:active {
@@ -3297,7 +3297,7 @@ body.light-theme {
 }
 
 .cal-empty-create-btn:hover {
-    background: rgba(105, 240, 174, 0.24);
+    background: rgba(255, 152, 56, 0.22);
     box-shadow: 0 4px 14px var(--cal-accent-soft);
 }
 
@@ -3372,7 +3372,7 @@ body.light-theme .cal-region-badge {
 }
 
 body.light-theme .cal-empty-create-btn:hover {
-    background: rgba(0, 168, 89, 0.18);
+    background: rgba(234, 88, 12, 0.18);
 }
 
 body.light-theme #cal-bmi-marker {

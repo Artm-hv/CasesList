@@ -1,6 +1,6 @@
 /**
  * ===================================================
- * To-Do List Pro — Finance Tracker Module (finance.js)
+ * DailyFlow — Finance Tracker Module (finance.js)
  * ===================================================
  */
 
@@ -1043,7 +1043,9 @@ const FinanceApp = (() => {
         if (typeof Chart === 'undefined') return;
 
         const ctx = UI.trendCanvas.getContext('2d');
-        const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary-color').trim() || '#b388ff';
+        const bodyStyle = getComputedStyle(document.body);
+        const primaryColor = bodyStyle.getPropertyValue('--primary-color').trim() || '#34d399';
+        const accentRgb = bodyStyle.getPropertyValue('--accent-rgb').trim() || '52, 211, 153';
 
         state.trendChart = new Chart(ctx, {
             type: 'line',
@@ -1053,7 +1055,7 @@ const FinanceApp = (() => {
                     label: 'Витрати',
                     data: values,
                     borderColor: primaryColor,
-                    backgroundColor: 'rgba(179, 136, 255, 0.12)',
+                    backgroundColor: `rgba(${accentRgb}, 0.14)`,
                     fill: true,
                     tension: 0.35,
                     borderWidth: 2.5,

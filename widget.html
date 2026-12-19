@@ -4,18 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do Віджет</title>
-    <meta name="theme-color" content="#060608">
+    <title>DailyFlow Віджет</title>
+    <meta name="theme-color" content="#08080e">
     <link rel="manifest" href="widget-manifest.json">
     <link rel="icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="src/widget.css?v=1">
+    <link rel="stylesheet" href="src/widget.css?v=2">
 </head>
 
 <body>
     <div class="widget-app">
         <header class="widget-header">
             <div class="widget-title-wrap">
-                <h1>Сьогодні</h1>
+                <h1>Усі завдання</h1>
                 <span class="widget-date" id="widget-date"></span>
             </div>
             <div class="widget-header-actions">
@@ -27,7 +27,7 @@
 
         <section class="widget-progress-wrap">
             <div class="widget-progress-meta">
-                <span id="widget-progress-count">0 / 0 виконано</span>
+                <span id="widget-progress-count">Активних: 0 • Виконано сьогодні: 0</span>
                 <strong id="widget-progress-pct">0%</strong>
             </div>
             <div class="widget-progress-track">
@@ -36,7 +36,7 @@
         </section>
 
         <form class="widget-quick-add" id="widget-quick-form">
-            <input type="text" id="widget-quick-input" placeholder="+ Додати завдання на сьогодні..." autocomplete="off">
+            <input type="text" id="widget-quick-input" placeholder="+ Додати нове завдання..." autocomplete="off">
             <button type="submit" aria-label="Додати">+</button>
         </form>
 
@@ -44,16 +44,16 @@
             <ul class="widget-task-list" id="widget-task-list"></ul>
             <div class="widget-empty" id="widget-empty" style="display:none;">
                 <div class="widget-empty-icon">🎉</div>
-                <div class="widget-empty-title">На сьогодні все виконано!</div>
+                <div class="widget-empty-title">Усі завдання виконано!</div>
                 <div class="widget-empty-sub">Додай нове завдання вище або відпочинь</div>
             </div>
         </main>
     </div>
 
     <script src="src/constants.js?v=7"></script>
-    <script src="src/db.js?v=9"></script>
-    <script src="src/sync.js?v=2"></script>
-    <script src="src/widget.js?v=2"></script>
+    <script src="src/db.js?v=10"></script>
+    <script src="src/sync.js?v=4"></script>
+    <script src="src/widget.js?v=3"></script>
 </body>
 
 </html>

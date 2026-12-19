@@ -1,13 +1,14 @@
 /* ===================================================
- * To-Do List Pro — Compact PC Mini-Widget (widget.css)
+ * DailyFlow — Compact PC Mini-Widget (widget.css)
  * =================================================== */
 
 :root {
-    --bg: #08080c;
-    --surface: #14141b;
-    --surface-hover: #1e1e28;
-    --border: #262633;
-    --primary: #b388ff;
+    color-scheme: dark;
+    --bg: #08080e;
+    --surface: #13131c;
+    --surface-hover: #1c1c29;
+    --border: rgba(255, 255, 255, 0.09);
+    --primary: #a78bfa;
     --text: #f6f6fa;
     --muted: #8b8b9c;
     --danger: #ff5252;
@@ -16,11 +17,12 @@
 }
 
 body.light-theme {
+    color-scheme: light;
     --bg: #f5f5f8;
     --surface: #ffffff;
     --surface-hover: #f0f0f6;
-    --border: #e4e4ec;
-    --primary: #7c4dff;
+    --border: rgba(15, 23, 42, 0.1);
+    --primary: #7c3aed;
     --text: #1c1c22;
     --muted: #6e6e7a;
 }
@@ -166,6 +168,10 @@ html, body {
     cursor: pointer;
 }
 
+body.light-theme .widget-quick-add button {
+    color: #ffffff;
+}
+
 .widget-list-wrap {
     flex: 1;
     overflow-y: auto;
@@ -252,6 +258,24 @@ html, body {
 .widget-task-meta .overdue-tag {
     color: #ff8a80;
     font-weight: 600;
+}
+
+body.light-theme .widget-task-meta .overdue-tag {
+    color: #d32f2f;
+}
+
+.widget-task-meta .future-tag {
+    color: #93c5fd;
+    font-weight: 500;
+}
+
+body.light-theme .widget-task-meta .future-tag {
+    color: #1d4ed8;
+}
+
+.widget-task-meta .undated-tag {
+    color: var(--muted);
+    opacity: 0.85;
 }
 
 .widget-empty {

@@ -1,6 +1,6 @@
 /**
  * ===================================================
- * To-Do List Pro — Desktop Shell & Shortcuts (desktop.js)
+ * DailyFlow — Desktop Shell & Shortcuts (desktop.js)
  * ===================================================
  * Manages the 2-column desktop navigation rail, workspace switching,
  * inline quick-add, collapsible day context drawer, keyboard shortcuts
@@ -513,13 +513,13 @@ const DesktopApp = (() => {
                     width: 360,
                     height: 520
                 });
-                pipWindow.document.title = 'To-Do Віджет';
+                pipWindow.document.title = 'DailyFlow Віджет';
                 pipWindow.document.body.style.margin = '0';
-                pipWindow.document.body.style.background = '#060608';
+                pipWindow.document.body.style.background = document.body.classList.contains('light-theme') ? '#f5f5f8' : '#08080e';
                 pipWindow.document.body.style.overflow = 'hidden';
 
                 const iframe = pipWindow.document.createElement('iframe');
-                iframe.src = 'widget.html?pip=1';
+                iframe.src = 'widget.html?pip=1&v=3';
                 iframe.style.width = '100%';
                 iframe.style.height = '100vh';
                 iframe.style.border = 'none';
@@ -536,7 +536,7 @@ const DesktopApp = (() => {
         }
 
         window.open(
-            'widget.html',
+            'widget.html?v=3',
             'todo_mini_widget',
             'width=370,height=540,menubar=no,toolbar=no,location=no,status=no'
         );

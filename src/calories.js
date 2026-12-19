@@ -2655,7 +2655,7 @@ const CaloriesApp = (() => {
             const effGoal = goalKcal + (state.profile.addBurnedToGoal ? d.burned : 0);
             if (d.kcal > effGoal * 1.08) return 'rgba(255, 82, 82, 0.85)';
             if (d.kcal >= effGoal * 0.85) return 'rgba(105, 240, 174, 0.85)';
-            return 'rgba(179, 136, 255, 0.82)';
+            return 'rgba(255, 152, 56, 0.85)';
         });
 
         const datasets = [
@@ -2862,15 +2862,18 @@ const CaloriesApp = (() => {
                 return `${dt.getDate()}.${String(dt.getMonth() + 1).padStart(2, '0')}`;
             });
             const values = recentLogs.map(l => Number(l.weight));
+            const bodyStyle = getComputedStyle(document.body);
+            const wtColor = bodyStyle.getPropertyValue('--cal-accent').trim() || '#ff9838';
+            const wtRgb = bodyStyle.getPropertyValue('--accent-rgb').trim() || '255, 152, 56';
             const datasets = [
                 {
                     label: 'Вага (кг)',
                     data: values,
-                    borderColor: '#69f0ae',
-                    backgroundColor: 'rgba(105, 240, 174, 0.14)',
+                    borderColor: wtColor,
+                    backgroundColor: `rgba(${wtRgb}, 0.14)`,
                     borderWidth: 2.5,
                     pointRadius: 3.5,
-                    pointBackgroundColor: '#69f0ae',
+                    pointBackgroundColor: wtColor,
                     tension: 0.3,
                     fill: true
                 }

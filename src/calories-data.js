@@ -1,6 +1,6 @@
 /**
  * ===================================================
- * To-Do List Pro — Calories Data & Calculators (calories-data.js)
+ * DailyFlow — Calories Data & Calculators (calories-data.js)
  * ===================================================
  * Ukrainian & Polish food databases (inspired by Таблиця калорійності),
  * physical activity METs, default profile/presets, and pure calculators.

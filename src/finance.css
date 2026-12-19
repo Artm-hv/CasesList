@@ -73,7 +73,7 @@
 .fin-period-pill.active {
     background: var(--surface-color);
     color: var(--primary-color);
-    border-color: rgba(167, 139, 250, 0.26);
+    border-color: rgba(var(--accent-rgb), 0.26);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
@@ -108,7 +108,7 @@ body.light-theme .fin-balance-card {
     right: -50px;
     width: 150px;
     height: 150px;
-    background: radial-gradient(circle, rgba(167, 139, 250, 0.2) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.2) 0%, transparent 70%);
     pointer-events: none;
 }
 
@@ -130,9 +130,9 @@ body.light-theme .fin-balance-card {
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 8px;
-    background: rgba(167, 139, 250, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
     color: var(--primary-color);
-    border: 1px solid rgba(167, 139, 250, 0.28);
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
 }
 
 .fin-balance-amount {
@@ -415,15 +415,15 @@ body.light-theme .fin-balance-col.income .fin-col-val {
 }
 
 .fin-type-tab.active {
-    background: rgba(167, 139, 250, 0.16);
+    background: rgba(var(--accent-rgb), 0.16);
     color: var(--primary-color);
-    border-color: rgba(167, 139, 250, 0.34);
+    border-color: rgba(var(--accent-rgb), 0.34);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
 body.light-theme .fin-type-tab.active {
     background: var(--surface-color);
-    border-color: rgba(124, 58, 237, 0.24);
+    border-color: rgba(var(--accent-rgb), 0.24);
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
@@ -499,7 +499,7 @@ body.light-theme .fin-type-tab.active {
 
 .fin-date-opt-btn.active {
     border-color: var(--primary-color);
-    background: rgba(179, 136, 255, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 
 .fin-date-opt-btn.active .fin-date-opt-check {
@@ -549,7 +549,7 @@ body.light-theme .fin-type-tab.active {
 .fin-cat-pill.active {
     border-color: var(--primary-color);
     color: var(--primary-color);
-    background: rgba(179, 136, 255, 0.15);
+    background: rgba(var(--accent-rgb), 0.15);
     font-weight: 600;
 }
 
@@ -720,8 +720,8 @@ body.light-theme .fin-tx-amount.income {
     gap: 5px;
     padding: 7px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(167, 139, 250, 0.3);
-    background: rgba(167, 139, 250, 0.1);
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    background: rgba(var(--accent-rgb), 0.1);
     color: var(--primary-color);
     font-size: 12.5px;
     font-weight: 600;
@@ -731,7 +731,7 @@ body.light-theme .fin-tx-amount.income {
 }
 
 .fin-btn-secondary:hover {
-    background: rgba(167, 139, 250, 0.18);
+    background: rgba(var(--accent-rgb), 0.18);
     border-color: var(--primary-color);
 }
 
@@ -795,7 +795,7 @@ body.light-theme .fin-tx-amount.income {
     height: 70px;
     border: 2px dashed var(--primary-color);
     border-radius: 16px;
-    background: rgba(179, 136, 255, 0.08);
+    background: rgba(var(--accent-rgb), 0.08);
     margin: 4px 0;
     transition: all 0.2s ease;
 }
@@ -900,9 +900,9 @@ body.light-theme .fin-tx-amount.income {
 .fin-btn-deposit {
     padding: 7px 14px;
     border-radius: 10px;
-    background: rgba(167, 139, 250, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
     color: var(--primary-color);
-    border: 1px solid rgba(167, 139, 250, 0.32);
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
@@ -911,7 +911,7 @@ body.light-theme .fin-tx-amount.income {
 }
 
 .fin-btn-deposit:hover {
-    background: rgba(167, 139, 250, 0.22);
+    background: rgba(var(--accent-rgb), 0.22);
 }
 
 .fin-btn-deposit:active {
@@ -1069,7 +1069,7 @@ body.light-theme .fin-tx-amount.income {
 
 .fin-cat-picker-item.active {
     border-color: var(--primary-color);
-    background: rgba(179, 136, 255, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 
 .fin-cat-picker-item-left {
@@ -1154,7 +1154,7 @@ body.light-theme .fin-tx-amount.income {
 
 #fin-categories-list .todo-item.placeholder {
     border: 2px dashed var(--primary-color) !important;
-    background: rgba(179, 136, 255, 0.1) !important;
+    background: rgba(var(--accent-rgb), 0.1) !important;
     border-radius: 14px;
     margin-bottom: 8px;
     opacity: 0.8;
@@ -1239,11 +1239,11 @@ body.light-theme .fin-tx-amount.income {
 
 .fin-nav-btn.active {
     color: var(--primary-color);
-    background: rgba(167, 139, 250, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
 }
 
 .fin-nav-btn.active svg {
-    filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.35));
+    filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.35));
     transform: translateY(-1px);
 }
 
@@ -1260,7 +1260,7 @@ body.light-theme .fin-tx-amount.income {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.42);
+    box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.42);
     cursor: pointer;
     z-index: 40;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -1496,9 +1496,9 @@ body.light-theme .fin-tx-amount.income {
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 99px;
-    background: rgba(167, 139, 250, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
     color: var(--primary-color);
-    border: 1px solid rgba(167, 139, 250, 0.28);
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
     white-space: nowrap;
 }
 
@@ -1546,8 +1546,8 @@ body.light-theme .fin-tx-amount.income {
 }
 
 .fin-archive-period-pill.active {
-    background: rgba(167, 139, 250, 0.16);
-    border-color: rgba(167, 139, 250, 0.48);
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.48);
     color: var(--primary-color);
 }
 
@@ -1562,7 +1562,7 @@ body.light-theme .fin-tx-amount.income {
 }
 
 .fin-archive-period-pill.active .fin-archive-pill-count {
-    background: rgba(167, 139, 250, 0.22);
+    background: rgba(var(--accent-rgb), 0.22);
     color: var(--primary-color);
 }
 
@@ -1714,7 +1714,7 @@ body.light-theme .fin-archive-tx-amount.income {
 
 .fin-archive-top-item.active {
     border-color: var(--primary-color);
-    background: rgba(167, 139, 250, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 
 .fin-archive-top-row {
@@ -1790,8 +1790,8 @@ body.light-theme .fin-archive-tx-amount.income {
     gap: 8px;
     padding: 5px 10px;
     border-radius: 99px;
-    background: rgba(167, 139, 250, 0.14);
-    border: 1px solid rgba(167, 139, 250, 0.34);
+    background: rgba(var(--accent-rgb), 0.14);
+    border: 1px solid rgba(var(--accent-rgb), 0.34);
     color: var(--primary-color);
     font-size: 12px;
     font-weight: 600;
@@ -1870,7 +1870,7 @@ body.light-theme .fin-archive-tx-amount.income {
 }
 
 .fin-archive-tx-item:hover {
-    border-color: rgba(167, 139, 250, 0.36);
+    border-color: rgba(var(--accent-rgb), 0.36);
 }
 
 .fin-archive-tx-left {

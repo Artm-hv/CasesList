@@ -1,5 +1,5 @@
 /**
- * Service Worker for To-Do List Pro
+ * Service Worker for DailyFlow
  * Handles background notification checks even when the app tab is closed.
  */
 

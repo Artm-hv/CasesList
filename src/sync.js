@@ -1,6 +1,6 @@
 /**
  * ===================================================
- * To-Do List Pro — Account & Cloud Sync Module (sync.js)
+ * DailyFlow — Account & Cloud Sync Module (sync.js)
  * ===================================================
  * Handles login/register on Vercel+Redis, automatic background sync
  * of all IndexedDB stores + theme, BroadcastChannel sync with PC widget,
@@ -287,138 +287,6 @@ const SyncApp = (() => {
         updateUI();
     };
 
-    const rotateWidgetToken = async () => {
-        if (!isLoggedIn()) return null;
-        const res = await apiFetch('/api/auth', {
-            method: 'POST',
-            body: JSON.stringify({ action: 'rotate_widget_token' })
-        });
-        if (res.widgetToken) {
-            state.widgetToken = res.widgetToken;
-            localStorage.setItem(STORAGE_KEYS.WIDGET_TOKEN, res.widgetToken);
-            updateUI();
-        }
-        return res.widgetToken;
-    };
-
-    /**
-     * Generate ready-to-copy Scriptable code for iPhone Home Screen widget
-     */
-    const getScriptableCode = () => {
-        const origin = window.location.origin;
-        const token = state.widgetToken || 'УВІЙДІТЬ_В_АКАУНТ_ДЛЯ_ТОКЕНА';
-        const tz = new Date().getTimezoneOffset();
-        return `// To-Do List Pro — iPhone Widget (Scriptable)
-// 1. Вставте цей код у додатку Scriptable на iPhone
-// 2. Додайте віджет Scriptable (Small або Medium) на робочий стіл і оберіть цей скрипт
-
-const APP_URL = "${origin}";
-const WIDGET_TOKEN = "${token}";
-const API_URL = \`\${APP_URL}/api/widget?token=\${WIDGET_TOKEN}&tz=${tz}\`;
-
-async function fetchTasks() {
-  const req = new Request(API_URL);
-  req.timeoutInterval = 10;
-  return await req.loadJSON();
-}
-
-function createWidget(data) {
-  const w = new ListWidget();
-  w.url = APP_URL;
-  const bg = new LinearGradient();
-  bg.locations = [0, 1];
-  bg.colors = [new Color("#0c0c12"), new Color("#151520")];
-  w.backgroundGradient = bg;
-  w.setPadding(14, 14, 14, 14);
-
-  const isSmall = config.widgetFamily === "small";
-  const maxItems = isSmall ? 3 : 5;
-
-  // Header
-  const header = w.addStack();
-  header.centerAlignContent();
-  const title = header.addText("Сьогодні");
-  title.font = Font.boldSystemFont(15);
-  title.textColor = new Color("#f8f8f8");
-
-  header.addSpacer();
-
-  const pct = header.addText(\`\${data.progressPct || 0}%\`);
-  pct.font = Font.boldSystemFont(13);
-  pct.textColor = new Color("#b388ff");
-
-  w.addSpacer(6);
-
-  // Progress bar
-  const barWidth = isSmall ? 125 : 290;
-  const ctx = new DrawContext();
-  ctx.size = new Size(barWidth, 6);
-  ctx.opaque = false;
-  ctx.setFillColor(new Color("#272734"));
-  ctx.fillRect(new Rect(0, 0, barWidth, 6));
-  const fillW = Math.max(0, Math.round((barWidth * (data.progressPct || 0)) / 100));
-  if (fillW > 0) {
-    ctx.setFillColor(new Color("#b388ff"));
-    ctx.fillRect(new Rect(0, 0, fillW, 6));
-  }
-  const barImg = w.addImage(ctx.getImage());
-  barImg.cornerRadius = 3;
-
-  w.addSpacer(8);
-
-  const tasks = Array.isArray(data.tasks) ? data.tasks : [];
-  if (tasks.length === 0) {
-    const done = w.addText("🎉 Усі завдання на сьогодні виконано!");
-    done.font = Font.mediumSystemFont(13);
-    done.textColor = new Color("#69f0ae");
-  } else {
-    const visible = tasks.slice(0, maxItems);
-    for (const t of visible) {
-      const row = w.addStack();
-      row.centerAlignContent();
-      const dot = row.addText(t.isOverdue ? "🔴 " : (t.categoryEmoji ? t.categoryEmoji + " " : "• "));
-      dot.font = Font.systemFont(11);
-
-      const txt = row.addText(t.title);
-      txt.font = Font.mediumSystemFont(12);
-      txt.textColor = t.isOverdue ? new Color("#ff8a80") : new Color("#f0f0f5");
-      txt.lineLimit = 1;
-      w.addSpacer(4);
-    }
-    if (tasks.length > maxItems) {
-      const more = w.addText(\`+ ще \${tasks.length - maxItems}\`);
-      more.font = Font.systemFont(11);
-      more.textColor = new Color("#8b8b98");
-    }
-  }
-
-  w.addSpacer();
-  return w;
-}
-
-try {
-  const data = await fetchTasks();
-  if (data.error) throw new Error(data.error);
-  const widget = createWidget(data);
-  if (config.runsInWidget) {
-    Script.setWidget(widget);
-  } else {
-    await widget.presentMedium();
-  }
-} catch (err) {
-  const w = new ListWidget();
-  w.backgroundColor = new Color("#0c0c12");
-  const t = w.addText("Не вдалося завантажити завдання");
-  t.textColor = new Color("#ff5252");
-  t.font = Font.boldSystemFont(13);
-  const sub = w.addText(String(err.message || err));
-  sub.textColor = new Color("#8b8b98");
-  sub.font = Font.systemFont(11);
-  Script.setWidget(w);
-}
-Script.complete();`;
-    };
-
     /**
      * UI Bindings & Rendering
      */
@@ -468,16 +336,6 @@ Script.complete();`;
                 if (sbDot) sbDot.className = 'sync-dot offline';
             }
         }
-
-        // Scriptable code textarea if open
-        const codeBox = document.getElementById('ios-widget-code');
-        const authWarn = document.getElementById('ios-widget-auth-warning');
-        if (codeBox) {
-            codeBox.value = getScriptableCode();
-        }
-        if (authWarn) {
-            authWarn.style.display = isLoggedIn() ? 'none' : 'block';
-        }
     };
 
     const openAuthSheet = (mode = 'login') => {
@@ -511,21 +369,6 @@ Script.complete();`;
         if (title) title.textContent = state.authMode === 'login' ? 'Вхід в акаунт' : 'Реєстрація';
     };
 
-    const openIosWidgetSheet = () => {
-        const sheet = document.getElementById('ios-widget-sheet');
-        const overlay = document.getElementById('overlay');
-        updateUI();
-        if (sheet) sheet.classList.add('open');
-        if (overlay) overlay.classList.add('open');
-    };
-
-    const closeIosWidgetSheet = () => {
-        const sheet = document.getElementById('ios-widget-sheet');
-        const overlay = document.getElementById('overlay');
-        if (sheet) sheet.classList.remove('open');
-        if (overlay) overlay.classList.remove('open');
-    };
-
     const bindUI = () => {
         const btnAccount = document.getElementById('btn-open-account');
         if (btnAccount) {
@@ -546,7 +389,14 @@ Script.complete();`;
         const btnLogout = document.getElementById('btn-logout-account');
         if (btnLogout) {
             btnLogout.addEventListener('click', async () => {
-                if (confirm('Вийти з акаунту? Локальні дані залишаться на цьому пристрої.')) {
+                const ok = typeof Utils !== 'undefined' && typeof Utils.confirm === 'function'
+                    ? await Utils.confirm({
+                        title: 'Вийти з акаунту?',
+                        text: 'Локальні дані залишаться на цьому пристрої.',
+                        confirmText: 'Вийти'
+                    })
+                    : true;
+                if (ok) {
                     await logout();
                 }
             });
@@ -594,50 +444,11 @@ Script.complete();`;
             });
         }
 
-        // iOS Scriptable widget sheet
-        const btnIosWidget = document.getElementById('btn-open-ios-widget');
-        if (btnIosWidget) btnIosWidget.addEventListener('click', openIosWidgetSheet);
-
-        const closeIosBtn = document.getElementById('close-ios-widget-sheet');
-        if (closeIosBtn) closeIosBtn.addEventListener('click', closeIosWidgetSheet);
-
-        const btnCopyCode = document.getElementById('btn-copy-ios-widget');
-        if (btnCopyCode) {
-            btnCopyCode.addEventListener('click', async () => {
-                const codeBox = document.getElementById('ios-widget-code');
-                if (!codeBox) return;
-                try {
-                    await navigator.clipboard.writeText(codeBox.value);
-                    const prev = btnCopyCode.textContent;
-                    btnCopyCode.textContent = '✓ Скопійовано!';
-                    setTimeout(() => { btnCopyCode.textContent = prev; }, 2000);
-                } catch (_) {
-                    codeBox.select();
-                    document.execCommand('copy');
-                }
-            });
-        }
-
-        const btnRotateToken = document.getElementById('btn-rotate-widget-token');
-        if (btnRotateToken) {
-            btnRotateToken.addEventListener('click', async () => {
-                if (!isLoggedIn()) {
-                    closeIosWidgetSheet();
-                    openAuthSheet('login');
-                    return;
-                }
-                if (confirm('Оновити токен віджета? Старий скрипт на iPhone перестане працювати, поки не вставите новий код.')) {
-                    await rotateWidgetToken();
-                }
-            });
-        }
-
         // Close our sheets when clicking overlay
         const overlay = document.getElementById('overlay');
         if (overlay) {
             overlay.addEventListener('click', () => {
                 closeAuthSheet();
-                closeIosWidgetSheet();
             });
         }
     };
@@ -709,8 +520,6 @@ Script.complete();`;
         schedulePush,
         openAuthSheet,
         closeAuthSheet,
-        openIosWidgetSheet,
-        closeIosWidgetSheet,
         logout
     };
 })();

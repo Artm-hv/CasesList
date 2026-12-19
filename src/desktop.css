@@ -1,5 +1,5 @@
 /* ===================================================
- * To-Do List Pro — Desktop SaaS Architecture (desktop.css)
+ * DailyFlow — Desktop SaaS Architecture (desktop.css)
  * Mobile (< 960px) remains 100% untouched.
  * =================================================== */
 
@@ -111,7 +111,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 10px rgba(179, 136, 255, 0.28);
+        box-shadow: 0 2px 10px var(--accent-glow);
         flex-shrink: 0;
     }
 
@@ -218,7 +218,7 @@
     .desktop-primary-cta:hover {
         transform: translateY(-1px);
         filter: brightness(1.06);
-        box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
+        box-shadow: 0 8px 22px var(--accent-glow);
     }
 
     .desktop-primary-cta:active {
@@ -318,8 +318,8 @@
     }
 
     .desktop-nav-item.active {
-        background: rgba(179, 136, 255, 0.12);
-        border-color: rgba(179, 136, 255, 0.24);
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
         color: var(--text-primary);
         font-weight: 600;
     }
@@ -428,7 +428,7 @@
     }
 
     .desktop-widget-btn:hover {
-        border-color: rgba(179, 136, 255, 0.4);
+        border-color: var(--accent-border);
         background: var(--surface-light);
         color: var(--primary-color);
     }
@@ -468,7 +468,7 @@
     }
 
     .desktop-account-card:hover {
-        border-color: rgba(179, 136, 255, 0.45);
+        border-color: var(--accent-border);
         background: var(--surface-light);
     }
 
@@ -1505,7 +1505,7 @@
 
     .fin-tx-item:hover {
         background: var(--surface-light);
-        border-color: rgba(179, 136, 255, 0.34);
+        border-color: var(--accent-border);
     }
 
     .fin-tx-badge {
@@ -1548,7 +1548,7 @@
 
     .fin-budget-card:hover,
     .fin-goal-card:hover {
-        border-color: rgba(179, 136, 255, 0.34);
+        border-color: var(--accent-border);
     }
 
     /* ================= CALORIES DESKTOP HARMONIZATION ================= */
@@ -1864,39 +1864,16 @@
         padding: 10px 4px;
     }
 
-    /* Calories mode emerald accent harmonization in desktop sidebar */
-    .desktop-shell.calories-mode-active #desktop-mode-calories.active {
-        color: var(--cal-accent, #69f0ae);
-    }
-
-    .desktop-shell.calories-mode-active .desktop-primary-cta {
-        background: var(--cal-btn-gradient, linear-gradient(135deg, #00c853, #00bfa5));
-        box-shadow: 0 6px 18px var(--cal-accent-glow, rgba(105, 240, 174, 0.34)), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-
-    .desktop-shell.calories-mode-active .desktop-primary-cta:hover {
-        box-shadow: 0 8px 22px var(--cal-accent-glow, rgba(105, 240, 174, 0.44));
-    }
-
-    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active {
-        background: var(--cal-accent-soft, rgba(105, 240, 174, 0.14));
-        border-color: var(--cal-accent-border, rgba(105, 240, 174, 0.32));
-    }
-
-    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active::before {
-        background: var(--cal-accent, #69f0ae);
-    }
-
-    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active svg {
-        color: var(--cal-accent, #69f0ae);
-    }
-
     .empty-hint-desktop {
         display: inline;
     }
 
     .empty-hint-mobile {
         display: none;
+    }
+
+    .desktop-only-settings-group {
+        display: block;
     }
 }
 
