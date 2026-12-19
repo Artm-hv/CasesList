@@ -935,12 +935,19 @@ const CaloriesApp = (() => {
     };
 
     // ================= MODE SWITCHING =================
-    const open = async () => {
-        vibrate(30);
+    const open = async (options = {}) => {
+        const { initialTab = 'cal-view-diary', silent = false } = options || {};
+        if (!state.initialized) {
+            state.initialized = true;
+            cacheDOM();
+            populateSelects();
+            bindEvents();
+        }
+        if (!silent) vibrate(30);
 
         // Close Finance cleanly first if active
         if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) {
-            window.FinanceApp.close({ restoreTodo: false });
+            window.FinanceApp.close({ restoreTodo: false, silent: true });
         }
 
         // Record previous active Todo view only if a Todo view is currently active
@@ -977,7 +984,7 @@ const CaloriesApp = (() => {
         state.active = true;
 
         populateSelects();
-        switchTab(state.activeTab || 'cal-view-diary', { skipRender: true });
+        switchTab(initialTab, { skipRender: true });
 
         await loadData();
         renderActiveTab();
@@ -988,9 +995,9 @@ const CaloriesApp = (() => {
     };
 
     const close = (options = {}) => {
-        const { restoreTodo = true } = options || {};
+        const { restoreTodo = true, targetTodoTab = null, silent = false } = options || {};
         state.active = false;
-        vibrate(20);
+        if (!silent) vibrate(20);
 
         // Hide all 4 calories views
         Object.values(UI.views).forEach(v => {
@@ -1013,6 +1020,17 @@ const CaloriesApp = (() => {
         if (restoreTodo) {
             if (UI.streakBadge) UI.streakBadge.style.display = 'flex';
             if (UI.todoBottomNav) UI.todoBottomNav.style.display = 'flex';
+
+            if (targetTodoTab) {
+                const targetBtn = document.querySelector(`#todo-bottom-nav .nav-btn[data-target="${targetTodoTab}"]`);
+                if (targetBtn) {
+                    targetBtn.click();
+                    if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+                        window.DesktopApp.refresh();
+                    }
+                    return;
+                }
+            }
 
             const prevId = state.previousTodoTab || 'view-list';
             const prevTab = document.getElementById(prevId) || document.getElementById('view-list');
@@ -1094,7 +1112,9 @@ const CaloriesApp = (() => {
             UI.fabAdd.style.display = (valid === 'cal-view-diary') ? 'flex' : 'none';
         }
 
-        if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+        if (window.DesktopApp && typeof window.DesktopApp.syncNav === 'function') {
+            window.DesktopApp.syncNav();
+        } else if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
             window.DesktopApp.refresh();
         }
 
@@ -1465,7 +1485,7 @@ const CaloriesApp = (() => {
                 </div>
                 <div class="cal-act-right">
                     <span class="cal-act-kcal">−${round0(act.kcal)} ккал</span>
-                    <button type="button" class="cal-act-del-btn" data-del-act="${escapeHTML(act.id)}" title="Видалити">×</button>
+                    <button type="button" class="cal-act-del-btn" data-del-act="${escapeHTML(act.id)}" title="Видалити" aria-label="Видалити активність">×</button>
                 </div>
             </div>
         `).join('');
@@ -1862,31 +1882,41 @@ const CaloriesApp = (() => {
             UI.detailSaveBtn.textContent = entry ? 'Зберегти зміни' : 'Додати в щоденник';
         }
 
-        // Serving preset chips
+        // Serving preset chips (deduplicate by grams and highlight at most one chip)
         if (UI.detailServings) {
             const presets = [];
             const seen = new Set();
-            const addPreset = (label, grams) => {
+            const seenGrams = new Set();
+            const addPreset = (label, grams, { allowDupGrams = false } = {}) => {
                 const g = Math.round(Number(grams) || 0);
                 if (g <= 0) return;
-                const key = `${label}_${g}`;
+                const cleanLabel = String(label || `${g} г`).trim();
+                const key = `${cleanLabel}_${g}`;
                 if (seen.has(key)) return;
+                if (!allowDupGrams && seenGrams.has(g)) return;
                 seen.add(key);
-                presets.push({ label, grams: g });
+                seenGrams.add(g);
+                presets.push({ label: cleanLabel, grams: g });
             };
             if (Array.isArray(food.servings)) {
-                food.servings.forEach(s => addPreset(s.label, s.grams));
+                food.servings.forEach(s => addPreset(s.label, s.grams, { allowDupGrams: true }));
             }
             addPreset('100 г', 100);
             addPreset('50 г', 50);
             addPreset('150 г', 150);
             addPreset('200 г', 200);
 
-            UI.detailServings.innerHTML = presets.map(p => `
-                <button type="button" class="cal-serving-chip ${round0(defaultGrams) === p.grams ? 'active' : ''}" data-grams="${p.grams}" data-label="${escapeHTML(p.label)}">
-                    ${escapeHTML(p.label)} (${p.grams} г)
+            let matched = false;
+            UI.detailServings.innerHTML = presets.map(p => {
+                const isActive = !matched && round0(defaultGrams) === p.grams;
+                if (isActive) matched = true;
+                const text = p.label.toLowerCase() === `${p.grams} г` ? `${p.grams} г` : `${p.label} (${p.grams} г)`;
+                return `
+                <button type="button" class="cal-serving-chip ${isActive ? 'active' : ''}" data-grams="${p.grams}" data-label="${escapeHTML(p.label)}">
+                    ${escapeHTML(text)}
                 </button>
-            `).join('');
+            `;
+            }).join('');
         }
 
         updateFoodDetailPreview();
@@ -2111,7 +2141,11 @@ const CaloriesApp = (() => {
     const deleteCustomFood = async (id) => {
         if (!id) return;
         const target = state.customFoods.find(f => f.id === id);
-        if (!confirm(`Видалити «${target?.name || 'продукт'}»?`)) return;
+        const ok = await Utils.confirm({
+            title: 'Видалити продукт?',
+            text: `Видалити «${target?.name || 'продукт'}»?`
+        });
+        if (!ok) return;
         if (typeof DB !== 'undefined' && typeof DB.calCustomFoods === 'function') {
             if (!DB.instance) await DB.init();
             await DB.calCustomFoods('readwrite', 'delete', id);
@@ -3156,7 +3190,11 @@ const CaloriesApp = (() => {
     };
 
     const handleResetData = async () => {
-        if (!confirm('Очистити всі дані трекера калорій (щоденник, воду, активність, вагу, власні продукти та цілі)?')) return;
+        const ok = await Utils.confirm({
+            title: 'Очистити дані калорій?',
+            text: 'Очистити всі дані трекера калорій (щоденник, воду, активність, вагу, власні продукти та цілі)?'
+        });
+        if (!ok) return;
         if (typeof DB === 'undefined') return;
         if (!DB.instance) await DB.init();
 
@@ -3346,9 +3384,15 @@ const CaloriesApp = (() => {
         }
 
         // ---- Diary Water Events ----
-        const promptCustomWater = () => {
+        const promptCustomWater = async () => {
             const current = getDayWater(state.selectedDate);
-            const val = prompt('Введіть кількість води (мл), наприклад +300 або точне значення 1800:', '+300');
+            const val = await Utils.prompt({
+                title: 'Кількість води (мл)',
+                text: 'Введіть зміну (наприклад +300 або -200) або точне значення (наприклад 1800):',
+                defaultValue: '+300',
+                placeholder: '+300 або 1800',
+                confirmText: 'Застосувати'
+            });
             if (val === null) return;
             const trimmed = val.trim();
             if (trimmed.startsWith('+')) {
@@ -3633,8 +3677,12 @@ const CaloriesApp = (() => {
             UI.detailGrams.addEventListener('input', () => {
                 state.detailSelectedServingLabel = `${round0(UI.detailGrams.value)} г`;
                 if (UI.detailServings) {
+                    const targetGrams = round0(UI.detailGrams.value);
+                    let matched = false;
                     UI.detailServings.querySelectorAll('.cal-serving-chip').forEach(c => {
-                        c.classList.toggle('active', Number(c.getAttribute('data-grams')) === round0(UI.detailGrams.value));
+                        const hit = !matched && Number(c.getAttribute('data-grams')) === targetGrams;
+                        if (hit) matched = true;
+                        c.classList.toggle('active', hit);
                     });
                 }
                 updateFoodDetailPreview();
@@ -3868,21 +3916,15 @@ const CaloriesApp = (() => {
         // Theme Toggle
         if (UI.themeToggle) {
             UI.themeToggle.addEventListener('change', () => {
-                const isDark = !!UI.themeToggle.checked;
-                if (isDark) {
-                    document.body.classList.remove('light-theme');
-                    localStorage.setItem('theme', 'dark');
+                const nextTheme = UI.themeToggle.checked ? 'dark' : 'light';
+                if (typeof Utils !== 'undefined' && typeof Utils.applyTheme === 'function') {
+                    Utils.applyTheme(nextTheme, { push: true });
                 } else {
-                    document.body.classList.add('light-theme');
-                    localStorage.setItem('theme', 'light');
-                }
-                const mainToggle = document.getElementById('theme-toggle');
-                if (mainToggle) mainToggle.checked = isDark;
-                const finToggle = document.getElementById('fin-theme-toggle');
-                if (finToggle) finToggle.checked = isDark;
-
-                if (window.SyncApp && typeof window.SyncApp.schedulePush === 'function') {
-                    window.SyncApp.schedulePush(800);
+                    document.body.classList.toggle('light-theme', nextTheme === 'light');
+                    localStorage.setItem('theme', nextTheme);
+                    if (window.SyncApp && typeof window.SyncApp.schedulePush === 'function') {
+                        window.SyncApp.schedulePush(800);
+                    }
                 }
                 if (state.active && state.activeTab === 'cal-view-stats') {
                     renderStatsView();

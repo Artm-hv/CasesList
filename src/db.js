@@ -225,7 +225,8 @@ const DB = {
             });
         }
         snapshot.settings = {
-            theme: localStorage.getItem('theme') || 'dark'
+            theme: localStorage.getItem('theme') || 'dark',
+            defaultWorkspace: localStorage.getItem('default_workspace') || 'todo'
         };
         return snapshot;
     },
@@ -264,6 +265,9 @@ const DB = {
 
             if (snapshot.settings && snapshot.settings.theme) {
                 localStorage.setItem('theme', snapshot.settings.theme);
+            }
+            if (snapshot.settings && ['todo', 'finance', 'calories'].includes(snapshot.settings.defaultWorkspace)) {
+                localStorage.setItem('default_workspace', snapshot.settings.defaultWorkspace);
             }
         } finally {
             DB._suppressNotify = false;

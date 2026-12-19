@@ -9,10 +9,10 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
     <link rel="icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="src/style.css?v=21">
-    <link rel="stylesheet" href="src/finance.css?v=3">
-    <link rel="stylesheet" href="src/calories.css?v=4">
-    <link rel="stylesheet" href="src/desktop.css?v=5">
+    <link rel="stylesheet" href="src/style.css?v=24">
+    <link rel="stylesheet" href="src/finance.css?v=6">
+    <link rel="stylesheet" href="src/calories.css?v=7">
+    <link rel="stylesheet" href="src/desktop.css?v=9">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -123,7 +123,7 @@
                 <div class="desktop-nav-label">Утиліти</div>
                 <button type="button" class="desktop-nav-item" id="desktop-nav-settings" data-desktop-global-settings="view-settings">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-                    <span>Налаштування</span>
+                    <span>Загальні налаштування</span>
                 </button>
                 <button type="button" class="desktop-widget-btn" id="desktop-btn-open-widget" title="Відкрити плаваючий міні-віджет поверх вікон (W)">
                     <span class="desktop-widget-btn-left">
@@ -155,7 +155,7 @@
                 <div class="header-actions">
                     <div class="streak-badge" id="streak-badge" title="Серія днів поспіль • Натисніть для статистики" role="button" tabindex="0">🔥 0</div>
                     <button type="button" class="desktop-header-pill-btn" id="desktop-btn-toggle-panel" title="Показати або приховати календар дня" aria-label="Календар дня" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
                         <span>Огляд дня</span>
                     </button>
                     <button type="button" class="desktop-header-icon-btn" id="desktop-btn-header-shortcuts" title="Гарячі клавіші (?)" aria-label="Гарячі клавіші">?</button>
@@ -185,6 +185,20 @@
                         </svg>
                     </button>
                 </div>
+            </div>
+            <div class="mobile-mode-switch" id="mobile-mode-switch" role="tablist" aria-label="Робочий простір">
+                <button type="button" class="mobile-mode-btn active" id="mobile-mode-todo" data-mode="todo" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    <span>Завдання</span>
+                </button>
+                <button type="button" class="mobile-mode-btn" id="mobile-mode-finance" data-mode="finance" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <span>Фінанси</span>
+                </button>
+                <button type="button" class="mobile-mode-btn" id="mobile-mode-calories" data-mode="calories" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>
+                    <span>Калорії</span>
+                </button>
             </div>
         </header>
 
@@ -228,12 +242,12 @@
                             <circle cx="11" cy="11" r="8" />
                             <path d="M21 21L16.65 16.65" />
                         </svg>
-                        <input type="text" id="search-input" placeholder="Знайти завдання... ( / )">
+                        <input type="text" id="search-input" placeholder="Знайти завдання...">
                     </div>
 
                     <form id="desktop-quick-add-form" class="desktop-quick-add-bar" aria-label="Швидке додавання завдання на сьогодні">
                         <span class="desktop-quick-plus" aria-hidden="true">+</span>
-                        <input type="text" id="desktop-quick-title" class="desktop-quick-input" placeholder="Швидко додати на сьогодні (Enter)..." autocomplete="off">
+                        <input type="text" id="desktop-quick-title" class="desktop-quick-input" placeholder="Швидке завдання на сьогодні..." autocomplete="off">
                         <select id="desktop-quick-cat" class="desktop-quick-select" aria-label="Категорія швидкого завдання" title="Категорія для швидкого завдання"></select>
                         <button type="button" id="desktop-quick-expand" class="desktop-quick-expand-btn" title="Відкрити повну форму з дедлайном та підпунктами">Детальніше</button>
                         <button type="submit" class="desktop-quick-submit" title="Додати завдання на сьогодні">Додати</button>
@@ -504,6 +518,25 @@
                                 <span class="slider"></span>
                             </label>
                         </div>
+                        <div class="settings-item settings-item-stack">
+                            <div class="settings-item-left">
+                                <div class="settings-icon purple">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 17v5"/>
+                                        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Головна програма</div>
+                                    <div class="settings-item-desc">Відкривати автоматично при запуску</div>
+                                </div>
+                            </div>
+                            <div class="default-workspace-picker" role="radiogroup" aria-label="Головна програма при запуску">
+                                <button type="button" class="default-workspace-btn active" data-default-workspace-opt="todo" role="radio" aria-checked="true">Завдання</button>
+                                <button type="button" class="default-workspace-btn" data-default-workspace-opt="finance" role="radio" aria-checked="false">Фінанси</button>
+                                <button type="button" class="default-workspace-btn" data-default-workspace-opt="calories" role="radio" aria-checked="false">Калорії</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -755,7 +788,7 @@
                         <circle cx="11" cy="11" r="8" />
                         <path d="M21 21L16.65 16.65" />
                     </svg>
-                    <input type="text" id="fin-search-input" placeholder="Пошук за описом чи сумою... ( / )">
+                    <input type="text" id="fin-search-input" placeholder="Пошук операцій...">
                     <button type="button" class="fin-search-filter-btn" id="fin-btn-date-filter" title="Фільтр періоду">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                             <line x1="4" y1="6" x2="20" y2="6"/>
@@ -793,7 +826,7 @@
                             <span>📊</span>
                             <h2>Бюджети на місяць</h2>
                         </div>
-                        <button class="fin-btn-secondary" id="fin-btn-add-budget">+ Ліміт</button>
+                        <button type="button" class="fin-btn-secondary" id="fin-btn-add-budget"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Ліміт</span></button>
                     </div>
 
                     <!-- Overall Budget Progress Card -->
@@ -814,7 +847,7 @@
                             <span>🎯</span>
                             <h2>Цілі заощаджень</h2>
                         </div>
-                        <button class="fin-btn-secondary" id="fin-btn-add-goal">+ Ціль</button>
+                        <button type="button" class="fin-btn-secondary" id="fin-btn-add-goal"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Ціль</span></button>
                     </div>
 
                     <!-- Savings Goals List -->
@@ -828,11 +861,29 @@
         <!-- View: Finance Settings (Item 8) -->
         <main class="content finance-tab-view" id="fin-view-settings" style="display: none;">
             <div class="settings-container">
-                <!-- Group 1: Categories Management -->
+                <!-- Group 1: General & Categories -->
                 <div class="settings-group">
-                    <div class="settings-label">Категорії</div>
+                    <div class="settings-label">Загальні</div>
                     <div class="settings-list">
-                        <button class="settings-item" id="fin-btn-open-categories">
+                        <button type="button" class="settings-item" id="fin-btn-open-archive">
+                            <div class="settings-item-left">
+                                <div class="settings-icon purple">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                        <path d="M12 7v5l3 2"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Архів фінансів</div>
+                                    <div class="settings-item-desc" id="fin-settings-archive-desc">Історія витрат і доходів за всі періоди</div>
+                                </div>
+                            </div>
+                            <svg class="settings-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="settings-item" id="fin-btn-open-categories">
                             <div class="settings-item-left">
                                 <div class="settings-icon orange">
                                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
@@ -873,6 +924,25 @@
                                 <span class="slider"></span>
                             </label>
                         </div>
+                        <div class="settings-item settings-item-stack">
+                            <div class="settings-item-left">
+                                <div class="settings-icon purple">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 17v5"/>
+                                        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-title">Головна програма</div>
+                                    <div class="settings-item-desc">Відкривати автоматично при запуску</div>
+                                </div>
+                            </div>
+                            <div class="default-workspace-picker" role="radiogroup" aria-label="Головна програма при запуску">
+                                <button type="button" class="default-workspace-btn active" data-default-workspace-opt="todo" role="radio" aria-checked="true">Завдання</button>
+                                <button type="button" class="default-workspace-btn" data-default-workspace-opt="finance" role="radio" aria-checked="false">Фінанси</button>
+                                <button type="button" class="default-workspace-btn" data-default-workspace-opt="calories" role="radio" aria-checked="false">Калорії</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -880,7 +950,7 @@
                 <div class="settings-group">
                     <div class="settings-label">Дані</div>
                     <div class="settings-list">
-                        <button class="settings-item" id="fin-btn-reset-data">
+                        <button type="button" class="settings-item" id="fin-btn-reset-data">
                             <div class="settings-item-left">
                                 <div class="settings-icon red" style="background: rgba(255, 82, 82, 0.15); color: var(--danger-color);">
                                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
@@ -1354,6 +1424,25 @@
                                     <span class="slider"></span>
                                 </label>
                             </div>
+                            <div class="settings-item settings-item-stack">
+                                <div class="settings-item-left">
+                                    <div class="settings-icon purple">
+                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 17v5"/>
+                                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-item-info">
+                                        <div class="settings-item-title">Головна програма</div>
+                                        <div class="settings-item-desc">Відкривати автоматично при запуску</div>
+                                    </div>
+                                </div>
+                                <div class="default-workspace-picker" role="radiogroup" aria-label="Головна програма при запуску">
+                                    <button type="button" class="default-workspace-btn active" data-default-workspace-opt="todo" role="radio" aria-checked="true">Завдання</button>
+                                    <button type="button" class="default-workspace-btn" data-default-workspace-opt="finance" role="radio" aria-checked="false">Фінанси</button>
+                                    <button type="button" class="default-workspace-btn" data-default-workspace-opt="calories" role="radio" aria-checked="false">Калорії</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1551,7 +1640,7 @@
         <div id="bottom-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="sheet-title">Нове завдання</h2>
-                <button id="close-sheet" class="icon-btn">✖</button>
+                <button id="close-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="task-form">
                 <div class="form-scroll-body">
@@ -1628,7 +1717,7 @@
         <div id="analytics-modal" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2>📊 Статистика завдань</h2>
-                <button id="close-analytics" class="icon-btn">✖</button>
+                <button id="close-analytics" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="form-scroll-body" style="max-height: 60vh;">
                 <div class="chart-container" style="height: 240px; margin: 10px 0;"><canvas id="analytics-chart"></canvas></div>
@@ -1640,7 +1729,7 @@
         <div id="daily-tasks-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="daily-sheet-title">Завдання</h2>
-                <button id="close-daily-sheet" class="icon-btn">✖</button>
+                <button id="close-daily-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Утримуйте комірку календаря, щоб
                 додати швидке завдання сюди.</p>
@@ -1651,7 +1740,7 @@
         <div id="history-sheet" class="bottom-sheet" style="padding-bottom: 20px;">
             <div class="sheet-header">
                 <h2>Виконані завдання</h2>
-                <button id="close-history-sheet" class="icon-btn">✖</button>
+                <button id="close-history-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <ul id="completed-tasks" class="todo-list" style="margin-bottom: 40px;"></ul>
         </div>
@@ -1660,7 +1749,7 @@
         <div id="categories-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2>Керування категоріями</h2>
-                <button id="close-categories-sheet" class="icon-btn">✖</button>
+                <button id="close-categories-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 12px;">Ваші категорії</div>
             <ul id="categories-list" class="todo-list" style="margin-bottom: 20px; max-height: 320px; overflow-y: auto;">
@@ -1673,7 +1762,7 @@
         <div id="category-form-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2 id="category-form-title">Створити категорію</h2>
-                <button id="close-category-form-sheet" class="icon-btn">✖</button>
+                <button id="close-category-form-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="category-form" style="display: flex; flex-direction: column; gap: 16px;">
                 <input type="hidden" id="category-id">
@@ -1705,7 +1794,7 @@
         <div id="habit-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="habit-sheet-title">Нова звичка</h2>
-                <button id="close-habit-sheet" class="icon-btn">✖</button>
+                <button id="close-habit-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="habit-form">
                 <input type="hidden" id="habit-id">
@@ -1720,7 +1809,7 @@
                 </div>
                 <div class="form-row" style="gap:12px; margin-top:8px;">
                     <button type="submit" class="primary-btn" style="flex:1;">Зберегти</button>
-                    <button type="button" id="habit-delete-btn" class="danger-btn"
+                    <button type="button" id="habit-delete-btn" class="danger-btn" title="Видалити звичку" aria-label="Видалити звичку"
                         style="flex:0 0 auto; display:none; background:rgba(255,82,82,0.15); color:var(--danger-color); border-color:rgba(255,82,82,0.3);">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -1735,7 +1824,7 @@
         <div id="notifications-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2 id="notif-sheet-title">Сповіщення</h2>
-                <button id="close-notif-sheet" class="icon-btn">✖</button>
+                <button id="close-notif-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="form-scroll-body">
                 <div id="notif-list-container" class="notif-list">
@@ -1761,7 +1850,7 @@
         <div id="sleep-calc-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2>🌙 Калькулятор сну</h2>
-                <button id="close-sleep-calc" class="icon-btn">✖</button>
+                <button id="close-sleep-calc" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="sleep-calc-body">
                 <div class="sleep-calc-now">
@@ -1802,7 +1891,7 @@
         <div id="fin-tx-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="fin-tx-sheet-title">Нова операція</h2>
-                <button id="fin-close-tx-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-tx-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="fin-tx-form">
                 <div class="form-scroll-body">
@@ -1859,7 +1948,7 @@
         <div id="fin-budget-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="fin-budget-sheet-title">Місячний бюджет</h2>
-                <button id="fin-close-budget-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-budget-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="fin-budget-form">
                 <div class="form-scroll-body">
@@ -1886,7 +1975,7 @@
         <div id="fin-goal-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="fin-goal-sheet-title">Ціль заощадження</h2>
-                <button id="fin-close-goal-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-goal-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="fin-goal-form">
                 <div class="form-scroll-body">
@@ -1919,7 +2008,7 @@
         <div id="fin-deposit-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2>Поповнити скарбничку</h2>
-                <button id="fin-close-deposit-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-deposit-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="fin-deposit-form">
                 <div class="form-scroll-body">
@@ -1947,7 +2036,7 @@
         <div id="fin-date-filter-sheet" class="bottom-sheet" style="padding-bottom: 26px;">
             <div class="sheet-header">
                 <h2>Період операцій</h2>
-                <button id="fin-close-date-filter-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-date-filter-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="fin-date-filter-options">
                 <button class="fin-date-opt-btn" data-date="today">
@@ -1973,7 +2062,7 @@
         <div id="fin-cat-picker-sheet" class="bottom-sheet" style="padding-bottom: 26px;">
             <div class="sheet-header">
                 <h2 id="fin-cat-picker-title">Оберіть категорію</h2>
-                <button id="fin-close-cat-picker" class="icon-btn">✖</button>
+                <button id="fin-close-cat-picker" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="fin-cat-picker-list" id="fin-cat-picker-list">
                 <!-- Dynamically rendered category items -->
@@ -1984,7 +2073,7 @@
         <div id="fin-categories-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2>Керування категоріями</h2>
-                <button id="fin-close-categories-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-categories-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <!-- Tabs for Expense vs Income categories -->
             <div class="fin-cat-mgr-tabs">
@@ -2002,7 +2091,7 @@
         <div id="fin-category-form-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2 id="fin-category-form-title">Створити категорію</h2>
-                <button id="fin-close-category-form-sheet" class="icon-btn">✖</button>
+                <button id="fin-close-category-form-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="fin-category-form" style="display: flex; flex-direction: column; gap: 16px;">
                 <input type="hidden" id="fin-category-id">
@@ -2037,6 +2126,76 @@
             </form>
         </div>
 
+        <!-- Sheet: Архів фінансів (Історія витрат та доходів за місяцями і весь час) -->
+        <div id="fin-archive-sheet" class="bottom-sheet fin-archive-sheet" role="dialog" aria-labelledby="fin-archive-title">
+            <div class="sheet-header">
+                <div class="fin-archive-header-title">
+                    <h2 id="fin-archive-title">Архів фінансів</h2>
+                    <span class="fin-archive-period-badge" id="fin-archive-period-badge">Весь час</span>
+                </div>
+                <button type="button" id="fin-close-archive-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="fin-archive-periods-wrap">
+                <div class="fin-archive-periods" id="fin-archive-periods" role="tablist" aria-label="Вибір періоду"></div>
+            </div>
+            <div class="fin-archive-body">
+                <div class="fin-archive-summary-card">
+                    <div class="fin-archive-summary-grid">
+                        <div class="fin-archive-kpi income">
+                            <span class="fin-archive-kpi-label">Доходи</span>
+                            <strong class="fin-archive-kpi-val" id="fin-archive-income">+0 ₴</strong>
+                        </div>
+                        <div class="fin-archive-kpi expense">
+                            <span class="fin-archive-kpi-label">Витрати</span>
+                            <strong class="fin-archive-kpi-val" id="fin-archive-expense">-0 ₴</strong>
+                        </div>
+                        <div class="fin-archive-kpi balance">
+                            <span class="fin-archive-kpi-label">Баланс</span>
+                            <strong class="fin-archive-kpi-val" id="fin-archive-balance">0 ₴</strong>
+                        </div>
+                    </div>
+                    <div class="fin-archive-meta" id="fin-archive-meta">0 операцій</div>
+                </div>
+
+                <div class="fin-archive-top-section" id="fin-archive-top-section">
+                    <div class="fin-archive-sub-head">
+                        <span class="fin-archive-sub-label" id="fin-archive-top-label">Топ категорії витрат</span>
+                        <span class="fin-archive-sub-hint">Натисніть для фільтру</span>
+                    </div>
+                    <div class="fin-archive-top-cats" id="fin-archive-top-cats"></div>
+                </div>
+
+                <div class="fin-archive-filters">
+                    <div class="fin-tabs-type fin-archive-type-tabs">
+                        <button type="button" class="fin-type-tab fin-archive-type-tab active" data-archive-type="all">Всі</button>
+                        <button type="button" class="fin-type-tab fin-archive-type-tab" data-archive-type="expense">Витрати</button>
+                        <button type="button" class="fin-type-tab fin-archive-type-tab" data-archive-type="income">Доходи</button>
+                    </div>
+                    <div class="search-box fin-archive-search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21L16.65 16.65" />
+                        </svg>
+                        <input type="text" id="fin-archive-search" placeholder="Пошук за описом, категорією чи сумою..." autocomplete="off">
+                        <button type="button" id="fin-archive-search-clear" class="fin-archive-clear-btn" aria-label="Очистити пошук" style="display: none;">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fin-archive-cat-chip" id="fin-archive-cat-chip" style="display: none;">
+                    <span id="fin-archive-cat-chip-label"></span>
+                    <button type="button" id="fin-archive-cat-chip-clear" aria-label="Скинути категорію">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="fin-archive-list" id="fin-archive-list"></div>
+            </div>
+        </div>
+
         <!-- ================= CALORIES SHEETS ================= -->
         <!-- Calories Sheet 1: Add Food Picker (Clean FatSecret style) -->
         <div id="cal-add-food-sheet" class="bottom-sheet">
@@ -2049,7 +2208,7 @@
                     <option value="snack2">🥨 Полуденок</option>
                     <option value="late">🌙 Пізня вечеря</option>
                 </select>
-                <button type="button" id="cal-close-add-food-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-add-food-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="form-scroll-body">
                 <div class="cal-search-row">
@@ -2079,7 +2238,7 @@
         <div id="cal-diary-actions-sheet" class="bottom-sheet" style="padding-bottom: 24px;">
             <div class="sheet-header">
                 <h2>Дії за день</h2>
-                <button type="button" id="cal-close-diary-actions-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-diary-actions-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="cal-action-sheet-list">
                 <button type="button" class="cal-action-sheet-item" id="cal-btn-quick-kcal">
@@ -2124,7 +2283,7 @@
         <div id="cal-day-details-sheet" class="bottom-sheet" style="padding-bottom: 24px;">
             <div class="sheet-header">
                 <h2>Деталі за день</h2>
-                <button type="button" id="cal-close-day-details-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-day-details-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="form-scroll-body">
                 <div class="cal-details-status-row">
@@ -2154,7 +2313,7 @@
         <div id="cal-foods-filter-sheet" class="bottom-sheet" style="padding-bottom: 24px;">
             <div class="sheet-header">
                 <h2>Фільтри каталогу</h2>
-                <button type="button" id="cal-close-foods-filter-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-foods-filter-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="form-scroll-body">
                 <div class="form-group">
@@ -2185,7 +2344,7 @@
         <div id="cal-create-menu-sheet" class="bottom-sheet" style="padding-bottom: 24px;">
             <div class="sheet-header">
                 <h2>Створити</h2>
-                <button type="button" id="cal-close-create-menu-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-create-menu-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="cal-action-sheet-list">
                 <button type="button" class="cal-action-sheet-item" id="cal-btn-new-custom-food">
@@ -2211,7 +2370,7 @@
                 <h2 id="cal-detail-title">Продукт</h2>
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <button type="button" id="cal-detail-fav-btn" class="icon-btn cal-fav-btn" title="Улюблене" aria-label="Улюблене">☆</button>
-                    <button type="button" id="cal-close-food-detail-sheet" class="icon-btn">✖</button>
+                    <button type="button" id="cal-close-food-detail-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
                 </div>
             </div>
             <div class="form-scroll-body">
@@ -2271,7 +2430,7 @@
         <div id="cal-quick-kcal-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2>⚡ Швидкі калорії</h2>
-                <button type="button" id="cal-close-quick-kcal-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-quick-kcal-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="cal-quick-kcal-form">
                 <div class="form-scroll-body">
@@ -2319,7 +2478,7 @@
         <div id="cal-custom-food-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="cal-custom-food-title">Новий продукт</h2>
-                <button type="button" id="cal-close-custom-food-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-custom-food-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="cal-custom-food-form">
                 <div class="form-scroll-body">
@@ -2420,7 +2579,7 @@
         <div id="cal-recipe-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2 id="cal-recipe-sheet-title">Нова страва</h2>
-                <button type="button" id="cal-close-recipe-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-recipe-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="cal-recipe-form">
                 <div class="form-scroll-body">
@@ -2467,7 +2626,7 @@
         <div id="cal-activity-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2>🏃 Додати активність</h2>
-                <button type="button" id="cal-close-activity-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-activity-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="cal-act-form">
                 <div class="form-scroll-body">
@@ -2510,7 +2669,7 @@
         <div id="cal-weight-sheet" class="bottom-sheet">
             <div class="sheet-header">
                 <h2>⚖️ Новий замір ваги</h2>
-                <button type="button" id="cal-close-weight-sheet" class="icon-btn">✖</button>
+                <button type="button" id="cal-close-weight-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="cal-weight-form">
                 <div class="form-scroll-body">
@@ -2551,6 +2710,7 @@
         <div id="custom-confirm" class="custom-confirm">
             <div class="confirm-title" id="confirm-title">Видалити?</div>
             <div class="confirm-text" id="confirm-text">Ви впевнені, що хочете це зробити?</div>
+            <input type="text" id="confirm-input" class="confirm-input" style="display:none;" autocomplete="off">
             <div class="confirm-actions">
                 <button class="confirm-btn confirm-no" id="confirm-no">Скасувати</button>
                 <button class="confirm-btn confirm-yes" id="confirm-yes">Так, видалити</button>
@@ -2561,7 +2721,7 @@
         <div id="ios-widget-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2>Віджет для iPhone</h2>
-                <button id="close-ios-widget-sheet" class="icon-btn">✖</button>
+                <button id="close-ios-widget-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div id="ios-widget-auth-warning" class="auth-error" style="display: none; margin-bottom: 12px;">
                 Спочатку увійдіть в акаунт у Налаштуваннях, щоб згенерувати персональний токен віджета.
@@ -2573,8 +2733,11 @@
             </ol>
             <textarea id="ios-widget-code" class="ios-widget-code" readonly rows="8"></textarea>
             <div style="display: flex; gap: 10px; margin-top: 12px;">
-                <button type="button" id="btn-copy-ios-widget" class="primary-btn" style="flex: 1;">📋 Копіювати код</button>
-                <button type="button" id="btn-rotate-widget-token" class="btn" style="padding: 12px 14px; border-radius: 12px; background: var(--surface-light); color: var(--text-primary); border: 1px solid var(--border-color); cursor: pointer;">🔄 Токен</button>
+                <button type="button" id="btn-copy-ios-widget" class="primary-btn" style="flex: 1;">Копіювати код</button>
+                <button type="button" id="btn-rotate-widget-token" class="btn ios-token-btn" style="padding: 12px 14px; border-radius: 12px; background: var(--surface-light); color: var(--text-primary); border: 1px solid var(--border-color); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Токен</span>
+                </button>
             </div>
         </div>
 
@@ -2582,7 +2745,7 @@
         <div id="auth-sheet" class="bottom-sheet" style="padding-bottom: 30px;">
             <div class="sheet-header">
                 <h2 id="auth-sheet-title">Вхід в акаунт</h2>
-                <button id="close-auth-sheet" class="icon-btn">✖</button>
+                <button id="close-auth-sheet" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="auth-mode-tabs">
                 <button type="button" class="auth-tab active" id="auth-tab-login">Вхід</button>
@@ -2607,7 +2770,7 @@
         <div id="shortcuts-modal" class="bottom-sheet" style="padding-bottom: 28px;" role="dialog" aria-labelledby="shortcuts-modal-title">
             <div class="sheet-header">
                 <h2 id="shortcuts-modal-title">⌨️ Гарячі клавіші</h2>
-                <button type="button" id="close-shortcuts-modal" class="icon-btn" title="Закрити (Esc)" aria-label="Закрити">✖</button>
+                <button type="button" id="close-shortcuts-modal" class="icon-btn sheet-close-btn" title="Закрити (Esc)" aria-label="Закрити"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="shortcuts-modal-body">
                 <div class="shortcuts-group">
@@ -2637,7 +2800,9 @@
         <aside class="desktop-right-panel" id="desktop-right-panel" aria-label="Контекстна панель дня">
             <div class="desktop-panel-header">
                 <span class="desktop-panel-heading">Огляд дня</span>
-                <button type="button" class="desktop-mini-icon-btn" id="desktop-btn-close-panel" title="Згорнути панель" aria-label="Згорнути панель">✕</button>
+                <button type="button" class="desktop-mini-icon-btn" id="desktop-btn-close-panel" title="Згорнути панель" aria-label="Згорнути панель">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
 
             <div class="desktop-panel-card">
@@ -2660,14 +2825,14 @@
     </div>
     <script src="src/audio.js?v=5"></script>
     <script src="src/constants.js?v=7"></script>
-    <script src="src/utils.js?v=6"></script>
-    <script src="src/db.js?v=9"></script>
-    <script src="src/sync.js?v=2"></script>
-    <script src="src/script.js?v=23"></script>
-    <script src="src/finance.js?v=5"></script>
+    <script src="src/utils.js?v=7"></script>
+    <script src="src/db.js?v=10"></script>
+    <script src="src/sync.js?v=3"></script>
+    <script src="src/script.js?v=27"></script>
+    <script src="src/finance.js?v=9"></script>
     <script src="src/calories-data.js?v=2"></script>
-    <script src="src/calories.js?v=3"></script>
-    <script src="src/desktop.js?v=4"></script>
+    <script src="src/calories.js?v=5"></script>
+    <script src="src/desktop.js?v=7"></script>
 </body>
 
 </html>

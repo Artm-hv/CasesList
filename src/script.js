@@ -179,6 +179,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Theme System
     const initTheme = () => {
         const savedTheme = localStorage.getItem('theme');
+        if (typeof Utils !== 'undefined' && typeof Utils.applyTheme === 'function') {
+            Utils.applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+            return;
+        }
         if (savedTheme === 'light') {
             document.body.classList.add('light-theme');
             if (UI.settings.themeToggle) UI.settings.themeToggle.checked = false;
@@ -190,14 +194,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (UI.settings.themeToggle) {
         UI.settings.themeToggle.addEventListener('change', () => {
-            if (UI.settings.themeToggle.checked) {
-                document.body.classList.remove('light-theme');
-                localStorage.setItem('theme', 'dark');
+            const nextTheme = UI.settings.themeToggle.checked ? 'dark' : 'light';
+            if (typeof Utils !== 'undefined' && typeof Utils.applyTheme === 'function') {
+                Utils.applyTheme(nextTheme, { push: true });
             } else {
-                document.body.classList.add('light-theme');
-                localStorage.setItem('theme', 'light');
+                document.body.classList.toggle('light-theme', nextTheme === 'light');
+                localStorage.setItem('theme', nextTheme);
+                if (window.SyncApp) window.SyncApp.schedulePush(800);
             }
-            if (window.SyncApp) window.SyncApp.schedulePush(800);
         });
     }
     initTheme();
@@ -224,23 +228,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // ================= HELPER FUNCTIONS =================
 
     const showConfirm = (title, text, onConfirm) => {
-        UI.confirm.title.textContent = title;
-        UI.confirm.text.textContent = text;
-        UI.confirm.modal.classList.add('open');
-        UI.overlay.classList.add('open');
-
-        const cleanup = () => {
-            UI.confirm.modal.classList.remove('open');
-            UI.overlay.classList.remove('open');
-            UI.confirm.yes.onclick = null;
-            UI.confirm.no.onclick = null;
-        };
-
-        UI.confirm.yes.onclick = () => { onConfirm(); cleanup(); };
-        UI.confirm.no.onclick = () => { cleanup(); };
+        Utils.confirm({ title, text }).then((ok) => {
+            if (ok && typeof onConfirm === 'function') onConfirm();
+        });
     };
 
     const updateTodoDateDisplay = () => {
+        if (window.FinanceApp && typeof window.FinanceApp.isActive === 'function' && window.FinanceApp.isActive()) return;
+        if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) return;
         const el = document.getElementById('date-display');
         if (!el) return;
         const now = new Date();
@@ -305,6 +300,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (chartInstance) chartInstance.destroy();
 
         if (typeof Chart !== 'undefined') {
+            const cs = getComputedStyle(document.body);
+            const tickColor = cs.getPropertyValue('--text-secondary').trim() || '#8b8b98';
+            const gridColor = cs.getPropertyValue('--border-color').trim() || 'rgba(128,128,140,0.15)';
+            const barColor = cs.getPropertyValue('--primary-color').trim() || CONFIG.COLORS.PRIMARY;
             chartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -312,15 +311,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     datasets: [{
                         label: 'Виконано',
                         data: Object.values(dataObj),
-                        backgroundColor: CONFIG.COLORS.PRIMARY,
+                        backgroundColor: barColor,
                         borderRadius: 8
                     }]
                 },
                 options: {
                     responsive: true,
                     scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8b8b98' }, grid: { color: '#272730' } },
-                        x: { ticks: { color: '#8b8b98' }, grid: { display: false } }
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: tickColor }, grid: { display: false } }
                     },
                     plugins: { legend: { display: false } }
                 }
@@ -351,6 +350,10 @@ document.addEventListener('DOMContentLoaded', () => {
         state.activeView = targetId;
         UI.fab.style.display = (targetId === CONFIG.VIEWS.SETTINGS) ? 'none' : 'flex';
         updateTodoDateDisplay();
+
+        if (window.DesktopApp && typeof window.DesktopApp.syncNav === 'function') {
+            window.DesktopApp.syncNav();
+        }
 
         if (targetId === CONFIG.VIEWS.CALENDAR) renderCalendar();
         if (targetId === CONFIG.VIEWS.HABITS) renderHabits();
@@ -505,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             li.innerHTML = `
                 <div class="sub-check"></div>
                 <span>${Utils.escapeHTML(sub.title)}</span>
-                <button type="button" class="remove-sub-btn">✖</button>
+                <button type="button" class="remove-sub-btn" aria-label="Видалити підзавдання" title="Видалити підзавдання"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             `;
             li.querySelector('.sub-check').onclick = async () => {
                 sub.completed = !sub.completed;
@@ -575,6 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('fin-cat-picker-sheet')?.classList.remove('open');
         document.getElementById('fin-categories-sheet')?.classList.remove('open');
         document.getElementById('fin-category-form-sheet')?.classList.remove('open');
+        document.getElementById('fin-archive-sheet')?.classList.remove('open');
         document.getElementById('shortcuts-modal')?.classList.remove('open');
         UI.overlay.classList.remove('open');
     };
@@ -1099,12 +1103,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             await syncAllReminders();
                         } else {
                             UI.settings.notificationsToggle.checked = false;
-                            alert('Помилка підписки на push-сповіщення.');
+                            Utils.toast('Помилка підписки на push-сповіщення.', 'danger');
                         }
                     } else {
                         localStorage.setItem('notifications_enabled', 'false');
                         UI.settings.notificationsToggle.checked = false;
-                        alert('Будь ласка, дозвольте сповіщення у налаштуваннях вашого браузера.');
+                        Utils.toast('Будь ласка, дозвольте сповіщення у налаштуваннях вашого браузера.', 'warning');
                     }
                 } else if (Notification.permission === 'granted') {
                     const success = await subscribeUserToPush();
@@ -1113,12 +1117,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         await syncAllReminders();
                     } else {
                         UI.settings.notificationsToggle.checked = false;
-                        alert('Помилка підписки на push-сповіщення.');
+                        Utils.toast('Помилка підписки на push-сповіщення.', 'danger');
                     }
                 } else {
                     localStorage.setItem('notifications_enabled', 'false');
                     UI.settings.notificationsToggle.checked = false;
-                    alert('Сповіщення заблоковано в браузері. Змініть налаштування сайту для їх увімкнення.');
+                    Utils.toast('Сповіщення заблоковано в браузері. Змініть налаштування сайту для їх увімкнення.', 'warning');
                 }
             } else {
                 localStorage.setItem('notifications_enabled', 'false');
@@ -1279,7 +1283,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderList = async () => {
-        if (state.activeView !== CONFIG.VIEWS.LIST && state.activeView !== CONFIG.VIEWS.SETTINGS) return;
+        const listActive = document.getElementById('view-list')?.classList.contains('active');
+        if (!listActive && state.activeView !== CONFIG.VIEWS.LIST && state.activeView !== CONFIG.VIEWS.SETTINGS) return;
 
         let tasks = await DB.query('readonly', 'getAll');
         const priorityWeight = {
@@ -1335,7 +1340,7 @@ document.addEventListener('DOMContentLoaded', () => {
             emptyLi.className = 'todo-empty-state';
             emptyLi.innerHTML = hasFilters
                 ? `<div class="todo-empty-state-icon">🔍</div><div class="todo-empty-state-title">За цим фільтром завдань не знайдено</div><div class="todo-empty-state-sub">Спробуйте змінити пошуковий запит або обрати іншу категорію.</div>`
-                : `<div class="todo-empty-state-icon">✨</div><div class="todo-empty-state-title">Активних завдань на сьогодні немає</div><div class="todo-empty-state-sub">Додайте нове завдання вище або скористайтесь клавішею <b>N</b>.</div>`;
+                : `<div class="todo-empty-state-icon">✨</div><div class="todo-empty-state-title">Активних завдань на сьогодні немає</div><div class="todo-empty-state-sub"><span class="empty-hint-desktop">Додайте нове завдання вище або натисніть <b>N</b>.</span><span class="empty-hint-mobile">Натисніть кнопку <b>+</b> внизу, щоб додати завдання.</span></div>`;
             UI.list.active.appendChild(emptyLi);
         }
 
@@ -1429,56 +1434,76 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         li.querySelector('.checkbox').addEventListener('click', async () => {
-            const wasCompleted = task.completed;
-            task.completed = !task.completed;
+            if (li.dataset.toggling === '1') return;
+            li.dataset.toggling = '1';
+            try {
+                const wasCompleted = task.completed;
+                task.completed = !task.completed;
 
-            if (!wasCompleted) {
-                AudioSystem.play();
-                task.completionDate = Date.now();
+                if (!wasCompleted) {
+                    AudioSystem.play();
+                    task.completionDate = Date.now();
 
-                // Also mark all subtasks as completed if main task is completed? 
-                // Usually yes, but maybe not. Let's stick to just the main task.
-                
-                if (task.recurrence && task.recurrence !== CONFIG.RECURRENCE.NONE && !task.cloned) {
-                    task.cloned = true;
-                    const clone = {
-                        ...task,
-                        id: Utils.generateId(),
-                        completed: false,
-                        cloned: false,
-                        notified: false,
-                        completionDate: null
-                    };
-                    if (clone.dueDate) {
-                        const isAllDay = !clone.dueDate.includes('T');
-                        let date;
-                        if (isAllDay) {
-                            const [y, m, day] = clone.dueDate.split('-').map(Number);
-                            date = new Date(y, m - 1, day);
-                        } else {
-                            date = new Date(clone.dueDate);
+                    const validRecurrences = [CONFIG.RECURRENCE.DAILY, CONFIG.RECURRENCE.WEEKLY, CONFIG.RECURRENCE.MONTHLY];
+                    if (task.recurrence && validRecurrences.includes(task.recurrence) && !task.cloned) {
+                        task.cloned = true;
+                        const now = new Date();
+                        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                        const isAllDay = !task.dueDate || !task.dueDate.includes('T');
+                        let nextDate = null;
+
+                        if (task.dueDate) {
+                            if (isAllDay) {
+                                const [y, m, day] = task.dueDate.split('-').map(Number);
+                                nextDate = new Date(y, m - 1, day);
+                            } else {
+                                nextDate = new Date(task.dueDate);
+                            }
                         }
-                        if (clone.recurrence === CONFIG.RECURRENCE.DAILY) date.setDate(date.getDate() + 1);
-                        else if (clone.recurrence === CONFIG.RECURRENCE.WEEKLY) date.setDate(date.getDate() + 7);
-                        else if (clone.recurrence === CONFIG.RECURRENCE.MONTHLY) date.setMonth(date.getMonth() + 1);
-                        
-                        if (isAllDay) {
-                            clone.dueDate = Utils.formatDateISO(date.getFullYear(), date.getMonth(), date.getDate());
-                        } else {
-                            clone.dueDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                        if (!nextDate || isNaN(nextDate.getTime())) {
+                            nextDate = new Date(todayMidnight);
                         }
+
+                        const stepNext = (d) => {
+                            if (task.recurrence === CONFIG.RECURRENCE.DAILY) d.setDate(d.getDate() + 1);
+                            else if (task.recurrence === CONFIG.RECURRENCE.WEEKLY) d.setDate(d.getDate() + 7);
+                            else if (task.recurrence === CONFIG.RECURRENCE.MONTHLY) d.setMonth(d.getMonth() + 1);
+                        };
+
+                        stepNext(nextDate);
+                        while (new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate()) <= todayMidnight) {
+                            stepNext(nextDate);
+                        }
+
+                        const nextDueDate = isAllDay
+                            ? Utils.formatDateISO(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate())
+                            : new Date(nextDate.getTime() - nextDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+                        const clone = {
+                            ...task,
+                            id: Utils.generateId(),
+                            dueDate: nextDueDate,
+                            allDay: isAllDay,
+                            subtasks: Array.isArray(task.subtasks) ? task.subtasks.map(s => ({ ...s, completed: false })) : [],
+                            completed: false,
+                            cloned: false,
+                            notified: false,
+                            completionDate: null
+                        };
+                        await DB.query('readwrite', 'put', clone);
                     }
-                    await DB.query('readwrite', 'put', clone);
+                } else {
+                    task.completionDate = null;
+                    task.cloned = false;
                 }
-            } else {
-                task.completionDate = null;
-                task.cloned = false;
-            }
 
-            await DB.query('readwrite', 'put', task);
-            syncReminderToBackend(task);
-            renderList();
-            renderCalendar();
+                await DB.query('readwrite', 'put', task);
+                syncReminderToBackend(task);
+                await renderList();
+                renderCalendar();
+            } finally {
+                delete li.dataset.toggling;
+            }
         });
 
         // Subtasks inline toggle
@@ -1749,7 +1774,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const calTasks = allTasks.filter(t => t.dueDate && t.dueDate >= startStr && t.dueDate <= endStr && !t.completed);
 
         // Update UI in one go
-        UI.cal.title.textContent = new Date(y, m).toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
+        const rawMonth = new Date(y, m).toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
+        UI.cal.title.textContent = rawMonth.charAt(0).toUpperCase() + rawMonth.slice(1);
         UI.cal.grid.innerHTML = '';
         UI.cal.agenda.innerHTML = '';
 
@@ -1796,7 +1822,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update UI in one go
         UI.cal.grid.innerHTML = '';
         UI.cal.agenda.innerHTML = '';
-        UI.cal.title.textContent = `${startOfWeek.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })} - ${new Date(startOfWeek.getTime() + 6 * 86400000).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        UI.cal.title.textContent = `${startOfWeek.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })} - ${new Date(startOfWeek.getTime() + 6 * 86400000).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim()}`;
         const todayStr = Utils.formatDateISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
         const weekTasks = [];
 
@@ -1845,7 +1871,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update UI in one go
         UI.cal.grid.innerHTML = '';
         UI.cal.agenda.innerHTML = '';
-        UI.cal.title.textContent = state.calDate.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+        UI.cal.title.textContent = state.calDate.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
         const dsTasks = allTasks.filter(t => t.dueDate && t.dueDate.startsWith(ds) && !t.completed);
 
         const startOfWeek = new Date(state.calDate);
@@ -1993,8 +2019,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const y = state.habitsDate.getFullYear(), m = state.habitsDate.getMonth();
         const dim = new Date(y, m + 1, 0).getDate();
         const now = new Date();
-        const todayD = now.getFullYear() === y && now.getMonth() === m ? now.getDate() : -1;
-        let titleText = new Date(y, m).toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase()).replace(/\s*р\.?$/, '');
+        const isCurrentMonth = now.getFullYear() === y && now.getMonth() === m;
+        const isPastMonth = y < now.getFullYear() || (y === now.getFullYear() && m < now.getMonth());
+        const isFutureMonth = y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth());
+        const todayD = isCurrentMonth ? now.getDate() : -1;
+        const rawTitle = new Date(y, m).toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
+        let titleText = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
         if (window.innerWidth < 768) {
             const abbreviations = {
                 'Січень': 'Січ.',
@@ -2038,6 +2068,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tbl.innerHTML = '';
 
         if (!habits.length) {
+            tbl.classList.add('is-empty');
             tbl.style.gridTemplateColumns = '1fr';
             tbl.innerHTML = '<div class="ht-empty" style="cursor:pointer;"><div class="ht-empty-icon">📋</div><p>Поки немає звичок.<br>Додайте першу!</p></div>';
             const emptyBox = tbl.querySelector('.ht-empty');
@@ -2046,8 +2077,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (UI.habits.lineFill) UI.habits.lineFill.setAttribute('d', '');
             if (UI.habits.donutRing) UI.habits.donutRing.style.strokeDashoffset = DONUT_C;
             if (UI.habits.donutPct) UI.habits.donutPct.textContent = '0%';
+            if (UI.habits.weeklyDonuts) UI.habits.weeklyDonuts.innerHTML = '';
             return;
         }
+        tbl.classList.remove('is-empty');
 
         const nameColW = window.innerWidth >= 960 ? 172 : (window.innerWidth >= 768 ? 180 : 130);
         tbl.style.gridTemplateColumns = `${nameColW}px repeat(${dim}, minmax(24px, 1fr)) 46px 58px`;
@@ -2097,10 +2130,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cell = document.createElement('div'); cell.className = 'ht-ck-cell';
                 const ck = document.createElement('div');
                 let cls = 'ht-ck'; if (on) cls += ' on';
-                if (d === todayD) cls += ' today-active'; else if (d < todayD || todayD === -1) cls += ' past'; else cls += ' future';
+                if (isFutureMonth) {
+                    cls += ' future';
+                } else if (isPastMonth) {
+                    cls += ' past';
+                } else if (d === todayD) {
+                    cls += ' today-active';
+                } else if (d < todayD) {
+                    cls += ' past';
+                } else {
+                    cls += ' future';
+                }
                 ck.className = cls; if (d === todayD) ck.addEventListener('click', () => toggleHabitDay(h.id, dk));
                 cell.appendChild(ck); cell.style.gridColumn = `${d + 1}`; cell.style.gridRow = `${rowNum}`; tbl.appendChild(cell);
-                if (d <= todayD || todayD === -1) { 
+                if (isPastMonth || (isCurrentMonth && d <= todayD)) { 
                     possible++; 
                     overallPossible++;
                     if (on) {
@@ -2124,8 +2167,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const chartVals = [];
-        const isPastMonth = (y < now.getFullYear() || (y === now.getFullYear() && m < now.getMonth()));
-        const isFutureMonth = (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth()));
 
         let maxDay = dim;
         if (isFutureMonth) {
@@ -2186,7 +2227,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const ws = weekStats[wi]; const wpct = ws.total > 0 ? Math.round(ws.done / ws.total * 100) : 0;
             const color = WK_COLORS[wi % WK_COLORS.length]; const offset = WK_C - (wpct / 100) * WK_C;
             const item = document.createElement('div'); item.className = 'hw-item';
-            item.innerHTML = `<div class="hw-ring-wrap"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${WK_R}" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="3"/><circle cx="18" cy="18" r="${WK_R}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${WK_C.toFixed(1)} ${WK_C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset .5s"/></svg><span class="hw-pct">${wpct}%</span></div><div class="hw-label">Тиж.${wi + 1}</div><div class="hw-counts">${ws.done}/${ws.total}</div>`;
+            item.innerHTML = `<div class="hw-ring-wrap"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${WK_R}" fill="none" stroke="var(--progress-bg, rgba(128,128,140,0.14))" stroke-width="3"/><circle cx="18" cy="18" r="${WK_R}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${WK_C.toFixed(1)} ${WK_C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset .5s"/></svg><span class="hw-pct">${wpct}%</span></div><div class="hw-label">Тиж.${wi + 1}</div><div class="hw-counts">${ws.done}/${ws.total}</div>`;
             UI.habits.weeklyDonuts.appendChild(item);
         });
 
@@ -2357,7 +2398,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="font-weight: 600;">${typeLabel}</div>
                     <div style="font-size: 12px; color: var(--text-secondary);">${timeStr}</div>
                 </div>
-                <button class="remove-notif-btn" data-index="${index}">✖</button>
+                <button type="button" class="remove-notif-btn" data-index="${index}" aria-label="Видалити нагадування" title="Видалити нагадування"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             `;
             container.appendChild(item);
         });
@@ -2383,7 +2424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (type === 'relative') {
             if (!task.dueDate) {
-                alert('Спочатку встановіть дедлайн для завдання, щоб додавати відносні сповіщення.');
+                Utils.toast('Спочатку встановіть дедлайн для завдання, щоб додавати відносні сповіщення.', 'warning');
                 return;
             }
             let baseTime;
@@ -2396,7 +2437,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const triggerTime = baseTime - (offsetMinutes * 60 * 1000);
             if (triggerTime <= Date.now()) {
-                alert('Цей час вже минув!');
+                Utils.toast('Цей час вже минув!', 'warning');
                 return;
             }
             absoluteTime = new Date(triggerTime).toISOString().slice(0, 16);
@@ -2404,7 +2445,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!absoluteTime) return;
             const triggerTime = new Date(absoluteTime).getTime();
             if (triggerTime <= Date.now()) {
-                alert('Вибраний час вже минув!');
+                Utils.toast('Вибраний час вже минув!', 'warning');
                 return;
             }
             absoluteTime = new Date(triggerTime).toISOString().slice(0, 16);
@@ -2542,7 +2583,11 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         openAnalytics: () => openAnalytics(),
         openCategories: () => openCategoriesSheet(),
-        updateDateDisplay: () => updateTodoDateDisplay()
+        updateDateDisplay: () => updateTodoDateDisplay(),
+        switchTab: (targetId) => {
+            const btn = document.querySelector(`#todo-bottom-nav .nav-btn[data-target="${targetId}"]`);
+            if (btn) btn.click();
+        }
     };
 
     DB.init().then(async () => {

@@ -89,21 +89,24 @@ body.light-theme {
 #calories-bottom-nav,
 .calories-bottom-nav {
     position: fixed;
-    bottom: 0;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
-    width: 100%;
-    max-width: 480px;
-    background: var(--bg-color);
-    border-top: 1px solid var(--border-color);
+    width: calc(100% - 24px);
+    max-width: 456px;
+    background: var(--glass-bg, var(--bg-color));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border, var(--border-color));
+    border-radius: 22px;
+    box-shadow: var(--shadow-dock, 0 12px 32px rgba(0, 0, 0, 0.36));
     display: flex;
     justify-content: space-around;
     align-items: center;
+    gap: 4px;
     z-index: 50;
-    padding-top: 8px;
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px;
     box-sizing: border-box;
-    backdrop-filter: blur(12px);
 }
 
 .cal-nav-btn {
@@ -114,12 +117,13 @@ body.light-theme {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    padding: 8px 10px;
-    transition: color 0.2s, transform 0.2s;
+    padding: 7px 6px;
+    border-radius: 15px;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
     flex: 1;
     -webkit-tap-highlight-color: transparent;
 }
@@ -127,37 +131,38 @@ body.light-theme {
 .cal-nav-btn svg {
     width: 22px;
     height: 22px;
-    transition: transform 0.2s, filter 0.2s;
+    transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .cal-nav-btn.active {
     color: var(--cal-accent);
+    background: var(--cal-accent-soft);
     font-weight: 600;
 }
 
 .cal-nav-btn.active svg {
     filter: drop-shadow(0 0 6px var(--cal-accent-glow));
-    transform: translateY(-2px);
+    transform: translateY(-1px);
 }
 
 #calories-fab-add,
 .calories-fab {
     position: fixed;
-    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-    right: max(20px, calc(50% - 240px + 20px));
-    width: 58px;
-    height: 58px;
-    border-radius: 20px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    right: max(14px, calc(50% - 240px + 14px));
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
     background: var(--cal-btn-gradient);
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 24px var(--cal-accent-glow);
+    box-shadow: 0 10px 26px var(--cal-accent-glow);
     cursor: pointer;
     z-index: 40;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -180,7 +185,7 @@ body.light-theme {
     display: none;
     flex-direction: column;
     gap: 16px;
-    padding-bottom: calc(125px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)) !important;
     animation: calTabFadeIn 0.24s ease-out;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
@@ -3524,20 +3529,27 @@ body.light-theme #cal-bmi-marker {
         padding-bottom: 48px !important;
     }
 
-    /* Diary View: Clean 2-Column Dashboard */
+    /* Diary View: Single-column on narrow desktop, 2-column dashboard on >= 1140px */
     .desktop-shell.calories-mode-active #cal-view-diary.active {
         display: grid !important;
-        grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.15fr);
+        grid-template-columns: minmax(0, 1fr);
         grid-auto-flow: dense;
         gap: 18px;
         align-items: start;
         align-content: start;
     }
 
+    .desktop-shell.calories-mode-active #cal-view-diary > *,
+    .desktop-shell.calories-mode-active #cal-foods-list .cal-food-item,
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-stats-charts-grid > *,
+    .desktop-shell.calories-mode-active #cal-view-profile .cal-profile-calc-grid > * {
+        min-width: 0;
+    }
+
     .desktop-shell.calories-mode-active #cal-view-diary .cal-date-section {
         grid-column: 1 / -1;
         display: grid;
-        grid-template-columns: minmax(260px, 340px) 1fr;
+        grid-template-columns: 1fr;
         align-items: center;
         gap: 16px;
     }
@@ -3554,8 +3566,28 @@ body.light-theme #cal-bmi-marker {
     }
 
     .desktop-shell.calories-mode-active #cal-view-diary #cal-meals-container {
-        grid-column: 2;
-        grid-row: span 4;
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    @media (min-width: 1140px) {
+        .desktop-shell.calories-mode-active #cal-view-diary.active {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        }
+
+        .desktop-shell.calories-mode-active #cal-view-diary .cal-date-section {
+            grid-template-columns: minmax(240px, 320px) 1fr;
+        }
+
+        .desktop-shell.calories-mode-active #cal-view-diary .cal-hero-card,
+        .desktop-shell.calories-mode-active #cal-view-diary .cal-trackers-card {
+            grid-column: 1;
+        }
+
+        .desktop-shell.calories-mode-active #cal-view-diary #cal-meals-container {
+            grid-column: 2;
+            grid-row: span 4;
+        }
     }
 
     /* Foods & Recipes View: Minimal Header + 2-Column Catalog Grid */
@@ -3631,5 +3663,20 @@ body.light-theme #cal-bmi-marker {
     /* Desktop Toast positioning */
     .cal-toast {
         bottom: 28px;
+    }
+}
+
+@media (min-width: 960px) and (max-width: 1100px) {
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-stats-charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-kpi-strip,
+    .desktop-shell.calories-mode-active #cal-view-stats .cal-weight-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .desktop-shell.calories-mode-active #cal-view-profile .cal-profile-calc-grid {
+        grid-template-columns: 1fr;
     }
 }

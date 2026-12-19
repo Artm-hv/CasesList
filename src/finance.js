@@ -7,6 +7,7 @@
 const FinanceApp = (() => {
     // Finance State
     const state = {
+        initialized: false,
         active: false,
         activeTab: 'fin-view-overview',
         period: 'month',           // 'month' | 'week' | 'all'
@@ -22,7 +23,12 @@ const FinanceApp = (() => {
         goals: [],
         donutChart: null,
         trendChart: null,
-        openSwipedItem: null
+        openSwipedItem: null,
+        archiveOpen: false,
+        archiveMonth: 'all',
+        archiveType: 'all',
+        archiveCat: 'all',
+        archiveSearch: ''
     };
 
     // UI Cache
@@ -140,7 +146,29 @@ const FinanceApp = (() => {
         categoryColorVal: null,
         categoryColorPicker: null,
         finThemeToggle: null,
-        btnResetData: null
+        btnResetData: null,
+
+        // Finance Archive
+        btnOpenArchive: null,
+        settingsArchiveDesc: null,
+        archiveSheet: null,
+        closeArchiveSheet: null,
+        archivePeriodBadge: null,
+        archivePeriods: null,
+        archiveIncome: null,
+        archiveExpense: null,
+        archiveBalance: null,
+        archiveMeta: null,
+        archiveTopSection: null,
+        archiveTopLabel: null,
+        archiveTopCats: null,
+        archiveTypeTabs: [],
+        archiveSearch: null,
+        archiveSearchClear: null,
+        archiveCatChip: null,
+        archiveCatChipLabel: null,
+        archiveCatChipClear: null,
+        archiveList: null
     };
 
     // Helpers
@@ -152,16 +180,65 @@ const FinanceApp = (() => {
         }).format(num) + ' ₴';
     };
 
+    const parseDateParts = (dateStr) => {
+        if (!dateStr || typeof dateStr !== 'string') return null;
+        const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return null;
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        if (!year || month < 1 || month > 12 || day < 1 || day > 31) return null;
+        return { year, month, day };
+    };
+
+    const getLocalDateISO = (d = new Date()) => {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const getMonthKey = (dateStr) => {
+        const p = parseDateParts(dateStr);
+        if (!p) return 'unknown';
+        return `${p.year}-${String(p.month).padStart(2, '0')}`;
+    };
+
+    const formatMonthLabel = (monthKey) => {
+        if (!monthKey || monthKey === 'unknown') return 'Без дати';
+        const parts = monthKey.split('-').map(Number);
+        if (parts.length < 2 || !parts[0] || !parts[1]) return monthKey;
+        const d = new Date(parts[0], parts[1] - 1, 1);
+        const raw = d.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
+        return raw.charAt(0).toUpperCase() + raw.slice(1);
+    };
+
+    const formatShortDate = (dateStr) => {
+        const p = parseDateParts(dateStr);
+        if (!p) return dateStr || 'Без дати';
+        const d = new Date(p.year, p.month - 1, p.day);
+        return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+    };
+
+    const formatFullDate = (dateStr) => {
+        if (isToday(dateStr)) return 'Сьогодні';
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        if (dateStr === getLocalDateISO(yest)) return 'Вчора';
+        const p = parseDateParts(dateStr);
+        if (!p) return dateStr || 'Без дати';
+        const d = new Date(p.year, p.month - 1, p.day);
+        return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
+    };
+
     const isCurrentMonth = (dateStr) => {
-        if (!dateStr) return false;
-        const d = new Date(dateStr);
+        const p = parseDateParts(dateStr);
+        if (!p) return false;
         const now = new Date();
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        return p.year === now.getFullYear() && p.month === (now.getMonth() + 1);
     };
 
     const isCurrentWeek = (dateStr) => {
-        if (!dateStr) return false;
-        const d = new Date(dateStr);
+        const p = parseDateParts(dateStr);
+        if (!p) return false;
+        const d = new Date(p.year, p.month - 1, p.day, 12, 0, 0);
         const now = new Date();
         const startOfWeek = new Date(now);
         const day = now.getDay() || 7;
@@ -174,27 +251,36 @@ const FinanceApp = (() => {
     };
 
     const isToday = (dateStr) => {
-        if (!dateStr) return false;
-        const d = new Date(dateStr);
+        const p = parseDateParts(dateStr);
+        if (!p) return false;
         const now = new Date();
-        return d.getFullYear() === now.getFullYear() &&
-               d.getMonth() === now.getMonth() &&
-               d.getDate() === now.getDate();
+        return p.year === now.getFullYear() &&
+               p.month === (now.getMonth() + 1) &&
+               p.day === now.getDate();
     };
 
     const isLastMonth = (dateStr) => {
-        if (!dateStr) return false;
-        const d = new Date(dateStr);
+        const p = parseDateParts(dateStr);
+        if (!p) return false;
         const now = new Date();
         const lastM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-        return d.getFullYear() === lastM.getFullYear() && d.getMonth() === lastM.getMonth();
+        return p.year === lastM.getFullYear() && p.month === (lastM.getMonth() + 1);
     };
 
     // ================= INITIALIZATION =================
-    const init = async () => {
+    const ensureInitialized = () => {
+        if (state.initialized) return;
         cacheDOMElements();
         setupEventListeners();
+        state.initialized = true;
+    };
+
+    const init = async () => {
+        ensureInitialized();
         await loadData();
+        if (state.active) {
+            renderActiveFinTab();
+        }
     };
 
     const cacheDOMElements = () => {
@@ -316,6 +402,28 @@ const FinanceApp = (() => {
         UI.categoryColorPicker = document.getElementById('fin-category-color-picker');
         UI.finThemeToggle = document.getElementById('fin-theme-toggle');
         UI.btnResetData = document.getElementById('fin-btn-reset-data');
+
+        // Finance Archive
+        UI.btnOpenArchive = document.getElementById('fin-btn-open-archive');
+        UI.settingsArchiveDesc = document.getElementById('fin-settings-archive-desc');
+        UI.archiveSheet = document.getElementById('fin-archive-sheet');
+        UI.closeArchiveSheet = document.getElementById('fin-close-archive-sheet');
+        UI.archivePeriodBadge = document.getElementById('fin-archive-period-badge');
+        UI.archivePeriods = document.getElementById('fin-archive-periods');
+        UI.archiveIncome = document.getElementById('fin-archive-income');
+        UI.archiveExpense = document.getElementById('fin-archive-expense');
+        UI.archiveBalance = document.getElementById('fin-archive-balance');
+        UI.archiveMeta = document.getElementById('fin-archive-meta');
+        UI.archiveTopSection = document.getElementById('fin-archive-top-section');
+        UI.archiveTopLabel = document.getElementById('fin-archive-top-label');
+        UI.archiveTopCats = document.getElementById('fin-archive-top-cats');
+        UI.archiveTypeTabs = document.querySelectorAll('.fin-archive-type-tab');
+        UI.archiveSearch = document.getElementById('fin-archive-search');
+        UI.archiveSearchClear = document.getElementById('fin-archive-search-clear');
+        UI.archiveCatChip = document.getElementById('fin-archive-cat-chip');
+        UI.archiveCatChipLabel = document.getElementById('fin-archive-cat-chip-label');
+        UI.archiveCatChipClear = document.getElementById('fin-archive-cat-chip-clear');
+        UI.archiveList = document.getElementById('fin-archive-list');
     };
 
     const setupEventListeners = () => {
@@ -469,27 +577,57 @@ const FinanceApp = (() => {
         }
         if (UI.finThemeToggle) {
             UI.finThemeToggle.addEventListener('change', () => {
-                const isDark = UI.finThemeToggle.checked;
-                if (isDark) {
-                    document.body.classList.remove('light-theme');
-                    localStorage.setItem('theme', 'dark');
+                const nextTheme = UI.finThemeToggle.checked ? 'dark' : 'light';
+                if (typeof Utils !== 'undefined' && typeof Utils.applyTheme === 'function') {
+                    Utils.applyTheme(nextTheme, { push: true });
                 } else {
-                    document.body.classList.add('light-theme');
-                    localStorage.setItem('theme', 'light');
+                    document.body.classList.toggle('light-theme', nextTheme === 'light');
+                    localStorage.setItem('theme', nextTheme);
+                    if (window.SyncApp) window.SyncApp.schedulePush(800);
                 }
-                const mainToggle = document.getElementById('theme-toggle');
-                if (mainToggle) mainToggle.checked = isDark;
-                const calToggle = document.getElementById('cal-theme-toggle');
-                if (calToggle) calToggle.checked = isDark;
-                if (window.SyncApp) window.SyncApp.schedulePush(800);
             });
         }
         if (UI.btnResetData) {
             UI.btnResetData.addEventListener('click', handleResetData);
         }
 
+        // Finance Archive Listeners
+        if (UI.btnOpenArchive) {
+            UI.btnOpenArchive.addEventListener('click', openFinanceArchive);
+        }
+        if (UI.closeArchiveSheet) {
+            UI.closeArchiveSheet.addEventListener('click', closeFinanceArchive);
+        }
+        UI.archiveTypeTabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                state.archiveType = e.currentTarget.getAttribute('data-archive-type') || 'all';
+                state.archiveCat = 'all';
+                Utils.vibrate(15);
+                renderFinanceArchive();
+            });
+        });
+        if (UI.archiveSearch) {
+            UI.archiveSearch.addEventListener('input', (e) => {
+                state.archiveSearch = e.target.value.toLowerCase().trim();
+                renderFinanceArchive();
+            });
+        }
+        if (UI.archiveSearchClear) {
+            UI.archiveSearchClear.addEventListener('click', () => {
+                state.archiveSearch = '';
+                if (UI.archiveSearch) UI.archiveSearch.value = '';
+                renderFinanceArchive();
+            });
+        }
+        if (UI.archiveCatChipClear) {
+            UI.archiveCatChipClear.addEventListener('click', () => {
+                state.archiveCat = 'all';
+                renderFinanceArchive();
+            });
+        }
+
         // Close Sheets
-        if (UI.txCloseSheet) UI.txCloseSheet.addEventListener('click', closeAllFinanceSheets);
+        if (UI.txCloseSheet) UI.txCloseSheet.addEventListener('click', closeTxSheetOnly);
         if (UI.budgetCloseSheet) UI.budgetCloseSheet.addEventListener('click', closeAllFinanceSheets);
         if (UI.goalCloseSheet) UI.goalCloseSheet.addEventListener('click', closeAllFinanceSheets);
         if (UI.depositCloseSheet) UI.depositCloseSheet.addEventListener('click', closeAllFinanceSheets);
@@ -553,7 +691,8 @@ const FinanceApp = (() => {
             state.goals = await DB.savingsGoals('readonly', 'getAll');
 
             // Sort transactions newest first
-            state.transactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime() || (b.createdAt || 0) - (a.createdAt || 0));
+            state.transactions.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+            updateFinanceSettingsArchiveMeta();
         } catch (err) {
             console.error('Error loading finance data:', err);
         }
@@ -570,16 +709,19 @@ const FinanceApp = (() => {
     };
 
     // ================= VIEW TOGGLING =================
-    const openFinance = async () => {
+    const openFinance = async (options = {}) => {
+        const { initialTab = 'fin-view-overview', silent = false } = options || {};
+        ensureInitialized();
+
         if (window.CaloriesApp && typeof window.CaloriesApp.isActive === 'function' && window.CaloriesApp.isActive()) {
-            window.CaloriesApp.close({ restoreTodo: false });
+            window.CaloriesApp.close({ restoreTodo: false, silent: true });
         }
 
         state.active = true;
-        Utils.vibrate(30);
+        if (!silent) Utils.vibrate(30);
 
         // Record previous todo view (only when coming from an active Todo tab)
-        const activeTodoView = document.querySelector('.tab-view.active:not(.finance-tab-view)');
+        const activeTodoView = document.querySelector('.tab-view.active:not(.finance-tab-view):not(.calories-tab-view)');
         if (activeTodoView) {
             state.previousTodoTab = activeTodoView.id;
             if (UI.mainTitle) {
@@ -607,8 +749,8 @@ const FinanceApp = (() => {
         if (UI.bottomNav) UI.bottomNav.style.display = 'flex';
         if (UI.fabAdd) UI.fabAdd.style.display = 'flex';
 
-        // Switch to last active finance tab or default overview
-        switchFinTab(state.activeTab || 'fin-view-overview');
+        // Always open specified initial tab (defaults to Overview)
+        switchFinTab(initialTab, { silent });
 
         // Reload data and render
         await loadData();
@@ -620,9 +762,9 @@ const FinanceApp = (() => {
     };
 
     const closeFinance = (options = {}) => {
-        const { restoreTodo = true } = options || {};
+        const { restoreTodo = true, targetTodoTab = null, silent = false } = options || {};
         state.active = false;
-        Utils.vibrate(20);
+        if (!silent) Utils.vibrate(20);
 
         // Hide finance views
         Object.values(UI.views).forEach(v => {
@@ -649,6 +791,17 @@ const FinanceApp = (() => {
         // Show todo bottom nav
         if (UI.todoBottomNav) UI.todoBottomNav.style.display = 'flex';
 
+        if (targetTodoTab) {
+            const targetBtn = document.querySelector(`#todo-bottom-nav .nav-btn[data-target="${targetTodoTab}"]`);
+            if (targetBtn) {
+                targetBtn.click();
+                if (window.DesktopApp && typeof window.DesktopApp.refresh === 'function') {
+                    window.DesktopApp.refresh();
+                }
+                return;
+            }
+        }
+
         // Restore previous todo tab
         const prevTab = document.getElementById(state.previousTodoTab) || document.getElementById('view-list');
         if (prevTab) {
@@ -666,6 +819,13 @@ const FinanceApp = (() => {
             UI.mainTitle.textContent = state.previousTodoTitle || 'Завдання';
         }
 
+        // Restore Todo date display
+        if (UI.dateDisplay) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+            UI.dateDisplay.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+
         // Trigger todo list render if needed
         if (window.renderTasks) window.renderTasks();
 
@@ -674,9 +834,10 @@ const FinanceApp = (() => {
         }
     };
 
-    const switchFinTab = (tabId) => {
-        state.activeTab = tabId;
-        Utils.vibrate(15);
+    const switchFinTab = (tabId, opts = {}) => {
+        const validTab = UI.views[tabId] ? tabId : 'fin-view-overview';
+        state.activeTab = validTab;
+        if (!opts.silent) Utils.vibrate(15);
 
         // Hide all finance views
         Object.values(UI.views).forEach(v => {
@@ -687,33 +848,42 @@ const FinanceApp = (() => {
         });
 
         // Show target view
-        const targetView = UI.views[tabId];
+        const targetView = UI.views[validTab];
         if (targetView) {
             targetView.style.display = 'flex';
             targetView.classList.add('active');
         }
 
+        // Sync finance bottom nav active state
+        document.querySelectorAll('#finance-bottom-nav .fin-nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-fin-target') === validTab);
+        });
+
         // Update header title based on active finance tab
         if (UI.mainTitle) {
-            if (tabId === 'fin-view-overview') UI.mainTitle.textContent = 'Огляд';
-            else if (tabId === 'fin-view-transactions') UI.mainTitle.textContent = 'Транзакції';
-            else if (tabId === 'fin-view-budgets') UI.mainTitle.textContent = 'Бюджети';
-            else if (tabId === 'fin-view-settings') UI.mainTitle.textContent = 'Налаштування';
+            if (validTab === 'fin-view-overview') UI.mainTitle.textContent = 'Огляд';
+            else if (validTab === 'fin-view-transactions') UI.mainTitle.textContent = 'Транзакції';
+            else if (validTab === 'fin-view-budgets') UI.mainTitle.textContent = 'Бюджети';
+            else if (validTab === 'fin-view-settings') UI.mainTitle.textContent = 'Налаштування';
         }
 
         // Toggle FAB visibility (hide on settings)
         if (UI.fabAdd) {
-            UI.fabAdd.style.display = (tabId === 'fin-view-settings') ? 'none' : 'flex';
+            UI.fabAdd.style.display = (validTab === 'fin-view-settings') ? 'none' : 'flex';
         }
 
         // Update date display to current month
         if (UI.dateDisplay) {
             const now = new Date();
-            const monthName = now.toLocaleString('uk-UA', { month: 'long', year: 'numeric' });
+            const monthName = now.toLocaleString('uk-UA', { month: 'long', year: 'numeric' }).replace(/\s*р\.?$/i, '').trim();
             UI.dateDisplay.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
         }
 
         renderActiveFinTab();
+
+        if (window.DesktopApp && typeof window.DesktopApp.syncNav === 'function') {
+            window.DesktopApp.syncNav();
+        }
     };
 
     const renderActiveFinTab = () => {
@@ -866,10 +1036,7 @@ const FinanceApp = (() => {
         const sortedDates = Object.keys(dateMap).sort();
         // Take last 7-10 active days or daily points
         const displayDates = sortedDates.slice(-10);
-        const labels = displayDates.map(d => {
-            const dateObj = new Date(d);
-            return dateObj.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
-        });
+        const labels = displayDates.map(d => formatShortDate(d));
         const values = displayDates.map(d => dateMap[d]);
 
         if (state.trendChart) state.trendChart.destroy();
@@ -1143,26 +1310,13 @@ const FinanceApp = (() => {
             groups[dateKey].push(t);
         });
 
-        const sortedDateKeys = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
+        const sortedDateKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
 
         sortedDateKeys.forEach(dateKey => {
             const groupDiv = document.createElement('div');
             groupDiv.className = 'fin-tx-group';
 
-            // Format date title
-            let groupTitle = dateKey;
-            if (isToday(dateKey)) {
-                groupTitle = 'Сьогодні';
-            } else {
-                const yest = new Date();
-                yest.setDate(yest.getDate() - 1);
-                if (dateKey === yest.toISOString().split('T')[0]) {
-                    groupTitle = 'Вчора';
-                } else {
-                    const d = new Date(dateKey);
-                    groupTitle = d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
-                }
-            }
+            const groupTitle = formatFullDate(dateKey);
 
             groupDiv.innerHTML = `<div class="fin-tx-group-title">${groupTitle}</div>`;
 
@@ -1195,10 +1349,22 @@ const FinanceApp = (() => {
             return c.type === state.txTypeFilter;
         });
 
+        const nameTypes = {};
+        if (state.txTypeFilter === 'all') {
+            state.categories.forEach(c => {
+                const key = (c.name || '').trim().toLowerCase();
+                if (!nameTypes[key]) nameTypes[key] = new Set();
+                nameTypes[key].add(c.type);
+            });
+        }
+
         cats.forEach(c => {
             const btn = document.createElement('button');
             btn.className = `fin-cat-pill ${state.txCatFilter === c.id ? 'active' : ''}`;
-            btn.innerHTML = `<span>${c.emoji}</span><span>${Utils.escapeHTML(c.name)}</span>`;
+            const key = (c.name || '').trim().toLowerCase();
+            const isDup = state.txTypeFilter === 'all' && nameTypes[key] && nameTypes[key].size > 1;
+            const label = isDup ? `${c.name} (${c.type === 'income' ? 'дох.' : 'витр.'})` : c.name;
+            btn.innerHTML = `<span>${c.emoji}</span><span>${Utils.escapeHTML(label)}</span>`;
             btn.addEventListener('click', () => {
                 state.txCatFilter = c.id;
                 renderTransactions();
@@ -1218,8 +1384,12 @@ const FinanceApp = (() => {
 
         wrapper.innerHTML = `
             <div class="fin-tx-swipe-actions">
-                <button class="fin-swipe-btn fin-swipe-edit" title="Редагувати">✏️</button>
-                <button class="fin-swipe-btn fin-swipe-delete" title="Видалити">🗑️</button>
+                <button type="button" class="fin-swipe-btn fin-swipe-edit" title="Редагувати" aria-label="Редагувати">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button type="button" class="fin-swipe-btn fin-swipe-delete" title="Видалити" aria-label="Видалити">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
             </div>
             <div class="fin-tx-item" data-id="${tx.id}">
                 <div class="fin-tx-left">
@@ -1628,7 +1798,9 @@ const FinanceApp = (() => {
                         <div class="fin-goal-title">${Utils.escapeHTML(goal.name)}</div>
                         ${deadlineText ? `<div class="fin-goal-deadline">${deadlineText}</div>` : ''}
                     </div>
-                    <button class="icon-btn fin-goal-edit-btn" title="Редагувати">✏️</button>
+                    <button type="button" class="icon-btn fin-goal-edit-btn" title="Редагувати" aria-label="Редагувати ціль">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
                 </div>
                 <div class="fin-top-bar-bg" style="height:10px;">
                     <div class="fin-top-bar-fill" style="width: ${pct}%; background: var(--accent-gradient);"></div>
@@ -1729,7 +1901,7 @@ const FinanceApp = (() => {
         Utils.vibrate(20);
         UI.txForm.reset();
 
-        const todayISO = new Date().toISOString().split('T')[0];
+        const todayISO = getLocalDateISO();
 
         if (tx) {
             document.getElementById('fin-tx-sheet-title').textContent = 'Редагувати операцію';
@@ -1764,10 +1936,11 @@ const FinanceApp = (() => {
         e.preventDefault();
         const amt = parseFloat(UI.txAmount.value);
         if (isNaN(amt) || amt <= 0) {
-            alert('Будь ласка, вкажіть коректну суму');
+            Utils.toast('Будь ласка, вкажіть коректну суму', 'warning');
             return;
         }
 
+        const existing = UI.txId.value ? state.transactions.find(t => t.id === UI.txId.value) : null;
         const id = UI.txId.value || Utils.generateId();
         const txObj = {
             id: id,
@@ -1775,15 +1948,17 @@ const FinanceApp = (() => {
             amount: amt,
             categoryId: UI.txSelectedCatId,
             description: UI.txDesc.value.trim(),
-            date: UI.txDate.value,
-            createdAt: Date.now()
+            date: UI.txDate.value || getLocalDateISO(),
+            createdAt: existing?.createdAt || Date.now()
         };
 
         try {
             await DB.transactions('readwrite', 'put', txObj);
-            closeAllFinanceSheets();
+            if (UI.txSheet) UI.txSheet.classList.remove('open');
+            if (UI.catPickerSheet) UI.catPickerSheet.classList.remove('open');
             await loadData();
             renderActiveFinTab();
+            closeTxSheetOnly();
 
             // Check budget threshold warning if expense
             if (txObj.type === 'expense') {
@@ -1807,9 +1982,9 @@ const FinanceApp = (() => {
             const pct = Math.round((currentMonthExpenses / limit) * 100);
             const cat = getCategory(categoryId);
             if (pct >= 100) {
-                alert(`🚨 Увага! Ви перевищили місячний ліміт на ${cat.emoji} ${cat.name} (${formatCurrency(currentMonthExpenses)} з ${formatCurrency(limit)})!`);
+                Utils.toast(`🚨 Перевищено ліміт на ${cat.emoji} ${cat.name} (${formatCurrency(currentMonthExpenses)} з ${formatCurrency(limit)})`, 'danger');
             } else if (pct >= 80) {
-                alert(`⚠️ Увага: ліміт на ${cat.emoji} ${cat.name} використано на ${pct}% (${formatCurrency(currentMonthExpenses)} з ${formatCurrency(limit)})!`);
+                Utils.toast(`⚠️ Ліміт на ${cat.emoji} ${cat.name} використано на ${pct}% (${formatCurrency(currentMonthExpenses)} з ${formatCurrency(limit)})`, 'warning');
             }
         }
     };
@@ -1817,17 +1992,31 @@ const FinanceApp = (() => {
     const handleTxDelete = async () => {
         const id = UI.txId.value;
         if (!id) return;
+        const ok = await Utils.confirm({
+            title: 'Видалити операцію?',
+            text: 'Цю операцію буде видалено без можливості відновлення.'
+        });
+        if (!ok) return;
         await DB.transactions('readwrite', 'delete', id);
         Utils.vibrate(25);
-        closeAllFinanceSheets();
+        Utils.toast('Операцію видалено');
+        if (UI.txSheet) UI.txSheet.classList.remove('open');
+        if (UI.catPickerSheet) UI.catPickerSheet.classList.remove('open');
         await loadData();
         renderActiveFinTab();
+        closeTxSheetOnly();
     };
 
     const confirmDeleteTx = async (id) => {
         if (!id) return;
+        const ok = await Utils.confirm({
+            title: 'Видалити операцію?',
+            text: 'Цю операцію буде видалено без можливості відновлення.'
+        });
+        if (!ok) return;
         await DB.transactions('readwrite', 'delete', id);
         Utils.vibrate(25);
+        Utils.toast('Операцію видалено');
         await loadData();
         renderActiveFinTab();
     };
@@ -1887,11 +2076,16 @@ const FinanceApp = (() => {
     const handleBudgetDelete = async () => {
         const id = UI.budgetId.value;
         if (!id) return;
-        if (confirm('Видалити цей бюджет?')) {
+        const ok = await Utils.confirm({
+            title: 'Видалити бюджет?',
+            text: 'Ліміт витрат для цієї категорії буде видалено.'
+        });
+        if (ok) {
             await DB.budgets('readwrite', 'delete', id);
             closeAllFinanceSheets();
             await loadData();
             renderActiveFinTab();
+            Utils.toast('Бюджет видалено');
         }
     };
 
@@ -1945,11 +2139,16 @@ const FinanceApp = (() => {
     const handleGoalDelete = async () => {
         const id = UI.goalId.value;
         if (!id) return;
-        if (confirm('Видалити цю ціль?')) {
+        const ok = await Utils.confirm({
+            title: 'Видалити ціль?',
+            text: 'Ціль заощаджень буде видалено назавжди.'
+        });
+        if (ok) {
             await DB.savingsGoals('readwrite', 'delete', id);
             closeAllFinanceSheets();
             await loadData();
             renderActiveFinTab();
+            Utils.toast('Ціль видалено');
         }
     };
 
@@ -2020,6 +2219,405 @@ const FinanceApp = (() => {
 
     const renderFinanceSettings = () => {
         syncFinTheme();
+        updateFinanceSettingsArchiveMeta();
+    };
+
+    const updateFinanceSettingsArchiveMeta = () => {
+        if (!UI.settingsArchiveDesc) return;
+        const count = state.transactions.length;
+        if (count === 0) {
+            UI.settingsArchiveDesc.textContent = 'Операцій ще немає';
+            return;
+        }
+        let incTotal = 0;
+        let expTotal = 0;
+        state.transactions.forEach(t => {
+            const amt = Number(t.amount) || 0;
+            if (t.type === 'income') incTotal += amt;
+            else expTotal += amt;
+        });
+        UI.settingsArchiveDesc.textContent = `Операцій: ${count} · Витрати: ${formatCurrency(expTotal)} · Доходи: ${formatCurrency(incTotal)}`;
+    };
+
+    // ================= FINANCE ARCHIVE SHEET =================
+    const openFinanceArchive = () => {
+        Utils.vibrate(20);
+        state.archiveOpen = true;
+        state.archiveMonth = 'all';
+        state.archiveType = 'all';
+        state.archiveCat = 'all';
+        state.archiveSearch = '';
+        if (UI.archiveSearch) UI.archiveSearch.value = '';
+        if (UI.archiveSearchClear) UI.archiveSearchClear.style.display = 'none';
+        renderFinanceArchive();
+        if (UI.archiveSheet) UI.archiveSheet.classList.add('open');
+        if (UI.overlay) UI.overlay.classList.add('open');
+    };
+
+    const closeFinanceArchive = () => {
+        state.archiveOpen = false;
+        if (UI.txSheet) UI.txSheet.classList.remove('open');
+        if (UI.catPickerSheet) UI.catPickerSheet.classList.remove('open');
+        if (UI.archiveSheet) UI.archiveSheet.classList.remove('open');
+        if (UI.overlay) UI.overlay.classList.remove('open');
+    };
+
+    const getArchiveMonthStats = () => {
+        const monthCounts = {};
+        state.transactions.forEach(t => {
+            const key = getMonthKey(t.date);
+            monthCounts[key] = (monthCounts[key] || 0) + 1;
+        });
+        const sortedMonths = Object.keys(monthCounts)
+            .filter(k => k !== 'unknown')
+            .sort((a, b) => b.localeCompare(a));
+        if (monthCounts.unknown) sortedMonths.push('unknown');
+        return { monthCounts, sortedMonths };
+    };
+
+    const renderArchivePeriods = (sortedMonths, monthCounts) => {
+        if (!UI.archivePeriods) return;
+        UI.archivePeriods.innerHTML = '';
+
+        const pills = [
+            { key: 'all', label: 'Весь час', count: state.transactions.length },
+            ...sortedMonths.map(k => ({ key: k, label: formatMonthLabel(k), count: monthCounts[k] }))
+        ];
+
+        pills.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isActive = state.archiveMonth === p.key;
+            btn.className = `fin-archive-period-pill${isActive ? ' active' : ''}`;
+            btn.setAttribute('data-month', p.key);
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            btn.innerHTML = `<span>${Utils.escapeHTML(p.label)}</span><span class="fin-archive-pill-count">${p.count}</span>`;
+            btn.addEventListener('click', () => {
+                state.archiveMonth = p.key;
+                state.archiveCat = 'all';
+                Utils.vibrate(15);
+                renderFinanceArchive();
+            });
+            UI.archivePeriods.appendChild(btn);
+        });
+
+        requestAnimationFrame(() => {
+            const activePill = UI.archivePeriods.querySelector('.fin-archive-period-pill.active');
+            if (activePill && typeof activePill.scrollIntoView === 'function') {
+                activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        });
+    };
+
+    const renderArchiveSummary = (periodTx, validMonthCount) => {
+        let incTotal = 0;
+        let expTotal = 0;
+        let expCount = 0;
+
+        periodTx.forEach(t => {
+            const amt = Number(t.amount) || 0;
+            if (t.type === 'income') {
+                incTotal += amt;
+            } else {
+                expTotal += amt;
+                expCount++;
+            }
+        });
+
+        const netBalance = incTotal - expTotal;
+        if (UI.archiveIncome) UI.archiveIncome.textContent = '+' + formatCurrency(incTotal);
+        if (UI.archiveExpense) UI.archiveExpense.textContent = '-' + formatCurrency(expTotal);
+        if (UI.archiveBalance) {
+            UI.archiveBalance.textContent = (netBalance > 0 ? '+' : '') + formatCurrency(netBalance);
+            UI.archiveBalance.classList.toggle('positive', netBalance > 0);
+            UI.archiveBalance.classList.toggle('negative', netBalance < 0);
+        }
+
+        if (UI.archiveMeta) {
+            if (state.archiveMonth === 'all') {
+                const avgPart = validMonthCount > 0
+                    ? ` · Сер. витрати/міс: ${formatCurrency(expTotal / validMonthCount)}`
+                    : '';
+                UI.archiveMeta.textContent = `${periodTx.length} операцій · ${validMonthCount} міс.${avgPart}`;
+            } else {
+                const avgCheck = expCount > 0
+                    ? ` · Сер. чек витрат: ${formatCurrency(expTotal / expCount)}`
+                    : '';
+                UI.archiveMeta.textContent = `${periodTx.length} операцій${avgCheck}`;
+            }
+        }
+    };
+
+    const renderArchiveTopCategories = (periodTx) => {
+        if (!UI.archiveTopSection || !UI.archiveTopCats) return;
+
+        const targetType = state.archiveType === 'income' ? 'income' : 'expense';
+        if (UI.archiveTopLabel) {
+            UI.archiveTopLabel.textContent = targetType === 'income'
+                ? 'Топ категорії доходів'
+                : 'Топ категорії витрат';
+        }
+
+        const catMap = {};
+        let totalAmt = 0;
+        periodTx.forEach(t => {
+            if (t.type !== targetType) return;
+            const amt = Number(t.amount) || 0;
+            catMap[t.categoryId] = (catMap[t.categoryId] || 0) + amt;
+            totalAmt += amt;
+        });
+
+        const sortedCats = Object.keys(catMap)
+            .sort((a, b) => catMap[b] - catMap[a])
+            .slice(0, 5);
+
+        if (sortedCats.length === 0 || totalAmt <= 0) {
+            UI.archiveTopSection.style.display = 'none';
+            UI.archiveTopCats.innerHTML = '';
+            return;
+        }
+
+        UI.archiveTopSection.style.display = 'flex';
+        UI.archiveTopCats.innerHTML = '';
+
+        sortedCats.forEach(catId => {
+            const cat = getCategory(catId);
+            const amt = catMap[catId];
+            const pct = Math.round((amt / totalAmt) * 100);
+            const isSelected = state.archiveCat === catId;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `fin-archive-top-item${isSelected ? ' active' : ''}`;
+            btn.innerHTML = `
+                <div class="fin-archive-top-row">
+                    <span class="fin-archive-top-name">
+                        <span>${cat.emoji || '📂'}</span>
+                        <span>${Utils.escapeHTML(cat.name)}</span>
+                    </span>
+                    <span class="fin-archive-top-val">${formatCurrency(amt)} <em>(${pct}%)</em></span>
+                </div>
+                <div class="fin-top-bar-bg">
+                    <div class="fin-top-bar-fill" style="width: ${pct}%; background: ${cat.color || 'var(--primary-color)'};"></div>
+                </div>
+            `;
+            btn.addEventListener('click', () => {
+                state.archiveCat = isSelected ? 'all' : catId;
+                Utils.vibrate(12);
+                renderFinanceArchive();
+            });
+            UI.archiveTopCats.appendChild(btn);
+        });
+    };
+
+    const createArchiveTxRow = (tx, showDateInMeta) => {
+        const cat = getCategory(tx.categoryId);
+        const isExp = tx.type === 'expense';
+        const sign = isExp ? '-' : '+';
+        const descText = tx.description
+            ? (showDateInMeta ? `${formatShortDate(tx.date)} · ${tx.description}` : tx.description)
+            : (showDateInMeta ? formatShortDate(tx.date) : (isExp ? 'Витрата' : 'Дохід'));
+
+        const row = document.createElement('div');
+        row.className = 'fin-archive-tx-item';
+        row.innerHTML = `
+            <div class="fin-archive-tx-left">
+                <div class="fin-archive-tx-badge" style="background: ${cat.color || '#8D6E63'}22; color: ${cat.color || '#8D6E63'};">
+                    ${cat.emoji || '📂'}
+                </div>
+                <div class="fin-archive-tx-info">
+                    <span class="fin-archive-tx-cat">${Utils.escapeHTML(cat.name)}</span>
+                    <span class="fin-archive-tx-desc">${Utils.escapeHTML(descText)}</span>
+                </div>
+            </div>
+            <div class="fin-archive-tx-right">
+                <span class="fin-archive-tx-amount ${isExp ? 'expense' : 'income'}">${sign}${formatCurrency(tx.amount)}</span>
+                <div class="fin-archive-tx-actions">
+                    <button type="button" class="icon-btn fin-archive-edit-btn" title="Редагувати" aria-label="Редагувати операцію">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn fin-archive-del-btn" title="Видалити" aria-label="Видалити операцію">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        row.addEventListener('click', () => openTxSheet(tx));
+        row.querySelector('.fin-archive-edit-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openTxSheet(tx);
+        });
+        row.querySelector('.fin-archive-del-btn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const ok = await Utils.confirm({
+                title: 'Видалити операцію?',
+                text: 'Видалити цю операцію з історії?'
+            });
+            if (ok) {
+                await DB.transactions('readwrite', 'delete', tx.id);
+                Utils.vibrate(25);
+                await loadData();
+                renderActiveFinTab();
+                renderFinanceArchive();
+                Utils.toast('Операцію видалено');
+            }
+        });
+
+        return row;
+    };
+
+    const renderArchiveList = (filteredTx) => {
+        if (!UI.archiveList) return;
+        UI.archiveList.innerHTML = '';
+
+        if (state.transactions.length === 0) {
+            UI.archiveList.innerHTML = `
+                <div class="fin-archive-empty">
+                    <div class="fin-archive-empty-icon">🗂️</div>
+                    <p class="fin-archive-empty-title">Фінансова історія порожня</p>
+                    <p class="fin-archive-empty-sub">Додавайте доходи й витрати, щоб переглядати їх за будь-який місяць або за весь час</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (filteredTx.length === 0) {
+            UI.archiveList.innerHTML = `
+                <div class="fin-archive-empty">
+                    <div class="fin-archive-empty-icon">🔍</div>
+                    <p class="fin-archive-empty-title">За обраними фільтрами операцій не знайдено</p>
+                    <p class="fin-archive-empty-sub">Спробуйте змінити період, категорію або пошуковий запит</p>
+                    <button type="button" class="fin-btn-secondary fin-archive-reset-btn">Скинути фільтри</button>
+                </div>
+            `;
+            const resetBtn = UI.archiveList.querySelector('.fin-archive-reset-btn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    state.archiveType = 'all';
+                    state.archiveCat = 'all';
+                    state.archiveSearch = '';
+                    if (UI.archiveSearch) UI.archiveSearch.value = '';
+                    renderFinanceArchive();
+                });
+            }
+            return;
+        }
+
+        const isAllMonths = state.archiveMonth === 'all';
+        const groups = {};
+        filteredTx.forEach(tx => {
+            const key = isAllMonths ? getMonthKey(tx.date) : (tx.date || 'unknown');
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(tx);
+        });
+
+        const sortedKeys = Object.keys(groups).sort((a, b) => {
+            if (a === 'unknown') return 1;
+            if (b === 'unknown') return -1;
+            return b.localeCompare(a);
+        });
+
+        sortedKeys.forEach(groupKey => {
+            const items = groups[groupKey];
+            let gInc = 0;
+            let gExp = 0;
+            items.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'income') gInc += amt;
+                else gExp += amt;
+            });
+
+            const groupEl = document.createElement('div');
+            groupEl.className = 'fin-archive-group';
+
+            const titleText = isAllMonths ? formatMonthLabel(groupKey) : formatFullDate(groupKey);
+            let totalsHtml = '';
+            if (gExp > 0) totalsHtml += `<span class="fin-archive-group-exp">-${formatCurrency(gExp)}</span>`;
+            if (gInc > 0) totalsHtml += `<span class="fin-archive-group-inc">+${formatCurrency(gInc)}</span>`;
+
+            groupEl.innerHTML = `
+                <div class="fin-archive-group-header">
+                    <span class="fin-archive-group-title">${Utils.escapeHTML(titleText)}</span>
+                    <span class="fin-archive-group-totals">${totalsHtml}</span>
+                </div>
+            `;
+
+            items.forEach(tx => {
+                groupEl.appendChild(createArchiveTxRow(tx, isAllMonths));
+            });
+
+            UI.archiveList.appendChild(groupEl);
+        });
+    };
+
+    const renderFinanceArchive = () => {
+        const { monthCounts, sortedMonths } = getArchiveMonthStats();
+        if (state.archiveMonth !== 'all' && !monthCounts[state.archiveMonth]) {
+            state.archiveMonth = 'all';
+        }
+
+        renderArchivePeriods(sortedMonths, monthCounts);
+
+        if (UI.archivePeriodBadge) {
+            UI.archivePeriodBadge.textContent = state.archiveMonth === 'all'
+                ? 'Весь час'
+                : formatMonthLabel(state.archiveMonth);
+        }
+
+        const periodTx = state.archiveMonth === 'all'
+            ? state.transactions
+            : state.transactions.filter(t => getMonthKey(t.date) === state.archiveMonth);
+
+        const validMonthCount = sortedMonths.filter(k => k !== 'unknown').length;
+        renderArchiveSummary(periodTx, validMonthCount);
+        renderArchiveTopCategories(periodTx);
+
+        UI.archiveTypeTabs.forEach(tab => {
+            tab.classList.toggle('active', tab.getAttribute('data-archive-type') === state.archiveType);
+        });
+
+        if (UI.archiveCatChip && UI.archiveCatChipLabel) {
+            if (state.archiveCat !== 'all') {
+                const cat = getCategory(state.archiveCat);
+                UI.archiveCatChipLabel.textContent = `Категорія: ${cat.emoji || '📂'} ${cat.name}`;
+                UI.archiveCatChip.style.display = 'inline-flex';
+            } else {
+                UI.archiveCatChip.style.display = 'none';
+            }
+        }
+
+        if (UI.archiveSearchClear) {
+            UI.archiveSearchClear.style.display = state.archiveSearch ? 'inline-flex' : 'none';
+        }
+
+        let filtered = periodTx;
+        if (state.archiveType !== 'all') {
+            filtered = filtered.filter(t => t.type === state.archiveType);
+        }
+        if (state.archiveCat !== 'all') {
+            filtered = filtered.filter(t => t.categoryId === state.archiveCat);
+        }
+        if (state.archiveSearch) {
+            filtered = filtered.filter(t => {
+                const cat = getCategory(t.categoryId);
+                const desc = (t.description || '').toLowerCase();
+                const catName = (cat.name || '').toLowerCase();
+                const amtStr = String(t.amount || '');
+                const dateRaw = (t.date || '').toLowerCase();
+                const dateShort = formatShortDate(t.date).toLowerCase();
+                const dateFull = formatFullDate(t.date).toLowerCase();
+                return desc.includes(state.archiveSearch) ||
+                    catName.includes(state.archiveSearch) ||
+                    amtStr.includes(state.archiveSearch) ||
+                    dateRaw.includes(state.archiveSearch) ||
+                    dateShort.includes(state.archiveSearch) ||
+                    dateFull.includes(state.archiveSearch);
+            });
+        }
+
+        renderArchiveList(filtered);
     };
 
     const syncFinTheme = () => {
@@ -2353,28 +2951,49 @@ const FinanceApp = (() => {
     const deleteFinanceCategory = async (id) => {
         const cat = state.categories.find(c => c.id === id);
         const name = cat ? cat.name : '';
-        if (confirm(`Видалити категорію «${name}»?`)) {
+        const ok = await Utils.confirm({
+            title: 'Видалити категорію?',
+            text: `Категорія «${name}» буде видалена.`
+        });
+        if (ok) {
             await DB.finCategories('readwrite', 'delete', id);
             await loadData();
             renderCategoriesManagerList();
             renderActiveFinTab();
             Utils.vibrate(25);
+            Utils.toast('Категорію видалено');
         }
     };
 
     const handleResetData = async () => {
-        if (confirm('Справді видалити всі записи про операції? Бюджети та цілі збережуться.')) {
+        const ok = await Utils.confirm({
+            title: 'Очистити історію?',
+            text: 'Справді видалити всі записи про операції? Бюджети та цілі збережуться.'
+        });
+        if (ok) {
             const txs = await DB.transactions('readonly', 'getAll');
             for (const tx of txs) {
                 await DB.transactions('readwrite', 'delete', tx.id);
             }
             await loadData();
             renderActiveFinTab();
-            alert('Історію операцій очищено.');
+            Utils.toast('Історію операцій очищено.');
+        }
+    };
+
+    const closeTxSheetOnly = () => {
+        if (UI.txSheet) UI.txSheet.classList.remove('open');
+        if (UI.catPickerSheet) UI.catPickerSheet.classList.remove('open');
+        if (state.archiveOpen) {
+            if (UI.overlay) UI.overlay.classList.add('open');
+            renderFinanceArchive();
+        } else {
+            closeAllFinanceSheets();
         }
     };
 
     const closeAllFinanceSheets = () => {
+        state.archiveOpen = false;
         if (UI.txSheet) UI.txSheet.classList.remove('open');
         if (UI.budgetSheet) UI.budgetSheet.classList.remove('open');
         if (UI.goalSheet) UI.goalSheet.classList.remove('open');
@@ -2383,6 +3002,7 @@ const FinanceApp = (() => {
         if (UI.catPickerSheet) UI.catPickerSheet.classList.remove('open');
         if (UI.categoriesSheet) UI.categoriesSheet.classList.remove('open');
         if (UI.categoryFormSheet) UI.categoryFormSheet.classList.remove('open');
+        if (UI.archiveSheet) UI.archiveSheet.classList.remove('open');
         if (UI.overlay && state.active) {
             UI.overlay.classList.remove('open');
         }
@@ -2394,6 +3014,9 @@ const FinanceApp = (() => {
             await loadData();
             if (state.active) {
                 renderActiveFinTab();
+            }
+            if (state.archiveOpen) {
+                renderFinanceArchive();
             }
         } catch (err) {
             console.error('[Finance] Reload after sync failed:', err);
@@ -2408,7 +3031,8 @@ const FinanceApp = (() => {
         toggle: () => (state.active ? closeFinance() : openFinance()),
         render: renderActiveFinTab,
         isActive: () => state.active,
-        switchTab: switchFinTab
+        switchTab: switchFinTab,
+        openArchive: openFinanceArchive
     };
 })();
 

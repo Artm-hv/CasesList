@@ -17,23 +17,23 @@
 
 @media (min-width: 960px) {
     :root {
-        --bg-color: #09090d;
-        --surface-sidebar: #0e0e14;
-        --surface-color: #13131b;
-        --surface-light: #1c1c26;
-        --surface-hover: #232330;
+        --bg-color: #08080e;
+        --surface-sidebar: #0d0d14;
+        --surface-color: #13131c;
+        --surface-light: #1c1c29;
+        --surface-hover: #232333;
         --border-color: rgba(255, 255, 255, 0.08);
         --border-strong: rgba(255, 255, 255, 0.14);
-        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
         --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.62);
     }
 
     body.light-theme {
-        --bg-color: #f6f7f9;
+        --bg-color: #f4f5f9;
         --surface-sidebar: #ffffff;
         --surface-color: #ffffff;
-        --surface-light: #f0f2f6;
-        --surface-hover: #e7eaf0;
+        --surface-light: #eef0f6;
+        --surface-hover: #e5e8f0;
         --border-color: rgba(15, 23, 42, 0.09);
         --border-strong: rgba(15, 23, 42, 0.16);
         --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -49,26 +49,33 @@
     /* ================= PRIMARY 2-COLUMN DESKTOP SHELL ================= */
     .desktop-shell {
         display: grid;
-        grid-template-columns: 252px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 252px;
+        grid-template-areas: "main sidebar";
         width: 100vw;
         height: 100vh;
         overflow: hidden;
         background: var(--bg-color);
     }
 
-    /* ================= LEFT NAVIGATION RAIL ================= */
+    /* ================= RIGHT NAVIGATION RAIL ================= */
     .desktop-sidebar {
+        grid-area: sidebar;
         display: flex;
         flex-direction: column;
         height: 100vh;
         background: var(--surface-sidebar);
-        border-right: 1px solid var(--border-color);
-        padding: 16px 12px 12px;
-        gap: 14px;
+        border-left: 1px solid var(--border-color);
+        border-right: none;
+        padding: 12px 12px 12px;
+        gap: 10px;
         overflow-y: auto;
         scrollbar-width: thin;
         scrollbar-color: var(--border-color) transparent;
         z-index: 20;
+    }
+
+    .desktop-sidebar > * {
+        flex-shrink: 0;
     }
 
     .desktop-sidebar::-webkit-scrollbar {
@@ -106,6 +113,10 @@
         justify-content: center;
         box-shadow: 0 2px 10px rgba(179, 136, 255, 0.28);
         flex-shrink: 0;
+    }
+
+    body.light-theme .desktop-brand-logo {
+        color: #ffffff;
     }
 
     .desktop-brand-meta {
@@ -184,11 +195,11 @@
 
     .desktop-primary-cta {
         width: 100%;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: none;
-        background: var(--accent-gradient);
-        color: #060608;
+        padding: 10px 12px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: var(--btn-primary-bg);
+        color: #ffffff;
         font-size: 13.5px;
         font-weight: 700;
         cursor: pointer;
@@ -197,7 +208,7 @@
         justify-content: space-between;
         gap: 8px;
         transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
-        box-shadow: 0 3px 12px rgba(179, 136, 255, 0.22);
+        box-shadow: var(--btn-primary-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     body.light-theme .desktop-primary-cta {
@@ -206,8 +217,8 @@
 
     .desktop-primary-cta:hover {
         transform: translateY(-1px);
-        filter: brightness(1.04);
-        box-shadow: 0 5px 16px rgba(179, 136, 255, 0.34);
+        filter: brightness(1.06);
+        box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
     }
 
     .desktop-primary-cta:active {
@@ -226,8 +237,8 @@
         font-weight: 700;
         padding: 2px 6px;
         border-radius: 5px;
-        background: rgba(6, 6, 8, 0.16);
-        color: inherit;
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
     }
 
     body.light-theme .desktop-cta-kbd {
@@ -241,7 +252,8 @@
     }
 
     .desktop-cat-section {
-        min-height: 0;
+        min-height: auto;
+        flex-shrink: 0;
     }
 
     .desktop-nav-label-row {
@@ -287,7 +299,7 @@
         align-items: center;
         gap: 10px;
         width: 100%;
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: 8px;
         border: 1px solid transparent;
         background: transparent;
@@ -386,8 +398,9 @@
         display: flex;
         flex-direction: column;
         gap: 4px;
-        padding-top: 10px;
+        padding-top: 8px;
         border-top: 1px solid var(--border-color);
+        flex-shrink: 0;
     }
 
     .desktop-widget-btn {
@@ -504,6 +517,7 @@
 
     /* ================= MAIN WORKSPACE & TOP BAR ================= */
     .app-container {
+        grid-area: main;
         max-width: none;
         width: 100%;
         height: 100vh;
@@ -557,7 +571,8 @@
 
     /* Remove redundant mode toggles from desktop header (left sidebar owns workspace switching) */
     #btn-finance-toggle,
-    #btn-calories-toggle {
+    #btn-calories-toggle,
+    .mobile-mode-switch {
         display: none !important;
     }
 
@@ -689,7 +704,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 18px;
+        flex-wrap: wrap;
+        row-gap: 10px;
+        column-gap: 12px;
         background: var(--surface-color);
         border: 1px solid var(--border-color);
         border-radius: 12px;
@@ -736,8 +753,8 @@
     }
 
     .desktop-summary-progress {
-        flex: 1;
-        min-width: 150px;
+        flex: 1 1 140px;
+        min-width: 130px;
         max-width: 300px;
         display: flex;
         flex-direction: column;
@@ -835,7 +852,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        flex: 2 1 470px;
+        flex: 2 1 490px;
         min-width: 0;
         max-width: 100%;
         background: var(--surface-color);
@@ -859,8 +876,8 @@
     }
 
     .desktop-quick-input {
-        flex: 1;
-        min-width: 0;
+        flex: 1 1 140px;
+        min-width: 110px;
         border: none;
         background: transparent;
         color: var(--text-primary);
@@ -874,7 +891,7 @@
     }
 
     .desktop-quick-select {
-        max-width: 135px;
+        max-width: 150px;
         padding: 5px 8px;
         border-radius: 7px;
         border: 1px solid var(--border-color);
@@ -884,6 +901,8 @@
         font-weight: 500;
         outline: none;
         cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .desktop-quick-expand-btn {
@@ -977,6 +996,8 @@
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        row-gap: 4px;
         gap: 12px;
     }
 
@@ -1066,6 +1087,8 @@
         height: 28px;
         padding: 0;
         border-radius: 7px;
+        background: transparent;
+        border-color: transparent;
         color: var(--text-secondary);
         opacity: 0.28;
         transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease;
@@ -1101,6 +1124,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        row-gap: 10px;
         gap: 16px;
         background: var(--surface-color);
         border: 1px solid var(--border-color);
@@ -1117,13 +1142,15 @@
     .calendar-controls h2 {
         font-size: 16px;
         font-weight: 700;
-        min-width: 165px;
+        min-width: 125px;
         text-align: center;
     }
 
     .calendar-views-toggle {
         margin-bottom: 0;
-        width: 280px;
+        flex: 1 1 210px;
+        max-width: 280px;
+        width: auto;
         padding: 3px;
         border-radius: 9px;
         background: var(--surface-light);
@@ -1177,6 +1204,24 @@
     .calendar-day:hover {
         background: var(--surface-light);
         border-color: rgba(179, 136, 255, 0.35);
+    }
+
+    .calendar-day.selected,
+    body.light-theme .calendar-day.selected,
+    .calendar-day.selected:hover,
+    body.light-theme .calendar-day.selected:hover {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.36);
+    }
+
+    .calendar-day.selected span {
+        color: #ffffff;
+    }
+
+    .calendar-day.selected .cal-dot {
+        background: #ffffff !important;
     }
 
     .calendar-day.empty {
@@ -1353,7 +1398,8 @@
     #fin-view-overview .fin-period-bar {
         grid-column: 1 / -1;
         width: fit-content;
-        min-width: 340px;
+        min-width: 0;
+        max-width: 100%;
         border-radius: 10px;
     }
 
@@ -1402,22 +1448,27 @@
     .fin-card {
         border-radius: 14px;
         box-shadow: var(--shadow-card);
+        min-width: 0;
     }
 
     .fin-tx-toolbar {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 12px;
     }
 
     .fin-tx-toolbar .fin-tabs-type {
-        width: 280px;
+        flex: 0 1 280px;
+        min-width: 220px;
+        width: auto;
         flex-shrink: 0 !important;
         border-radius: 10px;
     }
 
     .fin-tx-toolbar .fin-search-box {
-        flex: 1;
+        flex: 1 1 200px;
+        min-width: 0;
         border-radius: 10px;
         padding: 6px 8px 6px 12px;
         background: var(--surface-color);
@@ -1480,6 +1531,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+        min-width: 0;
     }
 
     .fin-budgets-col .fin-section-header,
@@ -1578,17 +1630,57 @@
         max-width: 360px;
     }
 
-    /* ================= COLLAPSIBLE RIGHT CONTEXT DRAWER ================= */
+    /* Finance Archive desktop modal layout */
+    #fin-archive-sheet {
+        width: min(680px, calc(100vw - 48px)) !important;
+        max-width: 680px !important;
+        max-height: calc(100vh - 56px) !important;
+    }
+
+    #fin-archive-sheet .fin-archive-periods {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+
+    #fin-archive-sheet .fin-archive-filters {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+    #fin-archive-sheet .fin-archive-type-tabs {
+        width: 240px;
+        flex-shrink: 0 !important;
+    }
+
+    #fin-archive-sheet .fin-archive-search {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #fin-archive-sheet .fin-archive-tx-actions .icon-btn {
+        opacity: 0.55;
+        transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    #fin-archive-sheet .fin-archive-tx-item:hover .fin-archive-tx-actions .icon-btn {
+        opacity: 1;
+    }
+
+    /* ================= COLLAPSIBLE LEFT CONTEXT DRAWER ================= */
     .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) {
-        grid-template-columns: 252px minmax(0, 1fr) 296px;
+        grid-template-columns: 280px minmax(0, 1fr) 252px;
+        grid-template-areas: "panel main sidebar";
     }
 
     .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) .desktop-right-panel {
+        grid-area: panel;
         display: flex;
         flex-direction: column;
         height: 100vh;
         background: var(--surface-sidebar);
-        border-left: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        border-left: none;
         padding: 16px 14px;
         gap: 14px;
         overflow-y: auto;
@@ -1651,6 +1743,8 @@
         cursor: pointer;
         padding: 2px 4px;
         border-radius: 5px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .desktop-link-btn:hover {
@@ -1769,21 +1863,148 @@
         text-align: center;
         padding: 10px 4px;
     }
+
+    /* Calories mode emerald accent harmonization in desktop sidebar */
+    .desktop-shell.calories-mode-active #desktop-mode-calories.active {
+        color: var(--cal-accent, #69f0ae);
+    }
+
+    .desktop-shell.calories-mode-active .desktop-primary-cta {
+        background: var(--cal-btn-gradient, linear-gradient(135deg, #00c853, #00bfa5));
+        box-shadow: 0 6px 18px var(--cal-accent-glow, rgba(105, 240, 174, 0.34)), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .desktop-shell.calories-mode-active .desktop-primary-cta:hover {
+        box-shadow: 0 8px 22px var(--cal-accent-glow, rgba(105, 240, 174, 0.44));
+    }
+
+    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active {
+        background: var(--cal-accent-soft, rgba(105, 240, 174, 0.14));
+        border-color: var(--cal-accent-border, rgba(105, 240, 174, 0.32));
+    }
+
+    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active::before {
+        background: var(--cal-accent, #69f0ae);
+    }
+
+    .desktop-shell.calories-mode-active #desktop-nav-calories .desktop-nav-item.active svg {
+        color: var(--cal-accent, #69f0ae);
+    }
+
+    .empty-hint-desktop {
+        display: inline;
+    }
+
+    .empty-hint-mobile {
+        display: none;
+    }
 }
 
-/* Compact screen adaptation (960px - 1160px) when right panel is toggled open */
-@media (min-width: 960px) and (max-width: 1160px) {
+/* Non-overlapping responsive desktop breakpoints */
+@media (min-width: 960px) and (max-width: 1320px) {
+    .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) .settings-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 960px) and (max-width: 1239px) {
+    .desktop-shell {
+        grid-template-columns: minmax(0, 1fr) 232px;
+        grid-template-areas: "main sidebar";
+    }
+
     .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) {
-        grid-template-columns: 236px minmax(0, 1fr);
+        grid-template-columns: 242px minmax(0, 1fr) 224px;
+        grid-template-areas: "panel main sidebar";
+    }
+
+    header {
+        padding: 12px 18px;
+    }
+
+    .content,
+    #view-habits {
+        padding: 16px 18px 40px !important;
     }
 
     .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) .desktop-right-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 296px;
-        z-index: 60;
-        box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+        padding: 12px 10px;
+        gap: 10px;
+    }
+
+    .desktop-panel-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .desktop-panel-title {
+        font-size: 12px;
+        gap: 4px;
+    }
+
+    .mini-cal-day {
+        padding: 4px 0;
+        font-size: 11px;
+    }
+
+    .ht-header-bar {
+        grid-template-columns: 165px 1fr 80px;
+    }
+
+    .desktop-quick-add-bar {
+        flex-wrap: wrap;
+        row-gap: 6px;
+        padding: 6px 8px 6px 12px;
+    }
+
+    .desktop-quick-input {
+        flex: 1 1 150px;
+        min-width: 120px;
+    }
+}
+
+@media (min-width: 960px) and (max-width: 1120px) {
+    .settings-container {
+        grid-template-columns: 1fr;
+    }
+
+    #fin-view-overview .fin-balance-card {
+        column-gap: 18px;
+        padding: 18px 20px;
+    }
+
+    #fin-view-overview .fin-balance-grid {
+        min-width: 0;
+        padding-left: 18px;
+        gap: 18px;
+    }
+
+    .fin-budgets-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 960px) and (max-width: 1040px) {
+    #fin-view-overview.active {
+        grid-template-columns: 1fr;
+    }
+
+    .desktop-shell {
+        grid-template-columns: minmax(0, 1fr) 220px;
+    }
+
+    .desktop-shell.panel-open:not(.finance-mode-active):not(.calories-mode-active) {
+        grid-template-columns: 228px minmax(0, 1fr) 216px;
+    }
+
+    .desktop-mode-btn {
+        font-size: 10.5px;
+        padding: 6px 2px;
+    }
+
+    .desktop-nav-item {
+        font-size: 13px;
+        padding: 7px 8px;
+        gap: 8px;
     }
 }

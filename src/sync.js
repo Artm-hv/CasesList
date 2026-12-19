@@ -117,6 +117,10 @@ const SyncApp = (() => {
 
     const applyThemeFromStorage = () => {
         const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (typeof Utils !== 'undefined' && typeof Utils.applyTheme === 'function') {
+            Utils.applyTheme(savedTheme);
+            return;
+        }
         const themeToggle = document.getElementById('theme-toggle');
         const finThemeToggle = document.getElementById('fin-theme-toggle');
         const calThemeToggle = document.getElementById('cal-theme-toggle');
